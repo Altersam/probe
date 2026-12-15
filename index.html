@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f9f9f9">
   <meta name="robots" content="noindex, noarchive">
-  <meta name="description" content="Запустите маятник Ньютона на Земле, Луне и Марсе. Попробуйте четыре приложения для образования на примере Инфохаба F2C.">
-  <meta property="og:title" content="Инфохаб · F2C для образования">
-  <meta property="og:description" content="Как будет качаться маятник на Луне? Попробуйте симулятор и ещё три приложения для школы и вуза.">
+  <meta name="description" content="Подберите пример позиции КТРУ для ноутбуков, запустите маятник на Луне и посмотрите сводку директора в демоприложениях Инфохаба.">
+  <meta property="og:title" content="ИИ-среда F2C · Инфохаб в действии">
+  <meta property="og:description" content="Закупки КТРУ, маятник Ньютона и дашборд директора. Меняйте параметры прямо в браузере.">
   <meta property="og:image" content="https://altersam.github.io/probe/assets/preview.jpg">
   <meta property="og:locale" content="ru_RU">
   <link rel="icon" href="assets/f2c.png">
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/studio/back.webp" as="image">
-  <link rel="preload" href="assets/studio/front.webp" as="image">
-  <link rel="preload" href="assets/studio/sphere2.webp" as="image">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <title>Инфохаб для образования · F2C</title>
-  <script defer src="cradle.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <link rel="preload" href="assets/studio/laptop.webp" as="image">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="story.css?v=3">
+  <title>ИИ-среда F2C · Демо Инфохаба</title>
+  <script defer src="cradle.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
+  <script defer src="story.js?v=3"></script>
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -40,46 +40,89 @@
  <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M7 10l5 5 5-5M12 3v12"/></symbol>
  <symbol id="again" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1.7 7"/></symbol>
  <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1.3 6.7 2.3 8 8 9.5-5.7 1.5-6.7 2.8-8 9.5-1.3-6.7-2.3-8-8-9.5C7.7 11 8.7 9.7 10 3Zm9-2v6m-3-3h6"/></symbol>
+ <symbol id="apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></symbol>
+ <symbol id="films" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M6 2h12M10 9l5.5 3.5L10 16Z"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="mouse" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 7v3"/></symbol>
+ <symbol id="size" viewBox="0 0 24 24"><path d="M4 13v7h7M13 4h7v7M4 20 20 4"/></symbol>
+ <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+ <symbol id="fullsize" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></symbol>
+ <symbol id="pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 17v-6h-1M12 7v.5"/></symbol>
 </svg>
-<a class="skip" href="#content">Перейти к содержанию</a>
-<header class="site-head" id="header">
- <div class="wrap mast">
-  <div class="lockup"><a class="brand" href="https://f2c.ru/" aria-label="На сайт F2C"><img src="assets/f2c.png" width="139" height="99" alt="F2C"></a><a href="#top" class="product">Инфохаб</a></div>
-  <nav id="nav" aria-label="Основная навигация">
-   <div class="nav-group">
-    <button class="drop-button" aria-expanded="false" aria-controls="dropdown">Сценарии <svg><use href="#expand"/></svg></button>
-    <div id="dropdown" hidden>
-      <a href="#top"><svg><use href="#spark"/></svg> Маятник Ньютона</a>
-      <a href="#demo" data-demo="summary"><svg><use href="#summary"/></svg> Посещаемость</a>
-      <a href="#demo" data-demo="tickets"><svg><use href="#tickets"/></svg> Заявки на ремонт</a>
-      <a href="#demo" data-demo="math"><svg><use href="#math"/></svg> Тренажёр</a>
+<a class="skip" href="#content">Перейти к приложению</a>
+<div class="showroom">
+ <header class="ribbon">
+  <div class="wordmark">
+   <a class="sign" href="https://f2c.ru/" target="_blank" rel="noopener noreferrer" aria-label="На сайт F2C"><img src="assets/f2c.png" width="139" height="99" alt="F2C"></a>
+   <a class="service" href="https://f2c.ru/services/ii-sreda/" target="_blank" rel="noopener noreferrer" title="Об ИИ-среде F2C">ИИ-среда <svg aria-hidden="true"><use href="#ext"/></svg></a>
+  </div>
+  <div class="utilities">
+   <button data-panel="demo" aria-label="Ещё приложения"><svg aria-hidden="true"><use href="#apps"/></svg><span>Ещё приложения</span></button>
+   <button data-panel="video" aria-label="Видеотека"><svg aria-hidden="true"><use href="#films"/></svg><span>Видеотека</span></button>
+   <button data-panel="contacts" aria-label="Контакты" class="write"><svg aria-hidden="true"><use href="#chat"/></svg><span>Контакты</span></button>
+   <a class="invitation" href="https://f2c.ru/services/ii-sreda/#ais-form" target="_blank" rel="noopener noreferrer"><span>Запросить демо</span><b>Демо</b> <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+ </header>
+ <main id="content" class="deck" tabindex="-1">
+  <section class="scene purchase" id="ktru-app" aria-labelledby="buy-title">
+   <div class="contours" aria-hidden="true"><svg viewBox="0 0 1450 720" preserveAspectRatio="none" id="silk"></svg></div>
+   <div class="offer shell">
+    <div class="intro">
+     <p class="speaker"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Инфохаб <span class="slash">/</span> Закупки</p>
+     <h1 id="buy-title">Подбери КТРУ<br><em>для <span id="what">25 ноутбуков</span></em></h1>
+    </div>
+    <div class="showcase">
+     <div id="device">
+      <div class="shadow"></div>
+      <div id="machine">
+       <img src="assets/studio/laptop.webp" width="1536" height="1024" alt="Ноутбук с бирюзово-коралловой заставкой" fetchpriority="high" draggable="false">
+       <div class="shine"></div>
+      </div>
+      <div class="ruler"><svg aria-hidden="true"><use href="#size"/></svg> <span id="inches">15,6″</span></div>
+      <div class="scanner" aria-hidden="true"></div>
+      <div class="selection">
+       <button id="review" aria-haspopup="dialog" aria-label="Открыть карточку позиции КТРУ">
+        <span class="found"><i><svg aria-hidden="true"><use href="#check"/></svg></i><span id="result">Позиция КТРУ</span> <svg aria-hidden="true"><use href="#right"/></svg></span>
+        <span id="code" aria-live="polite">26.20.11.110-00000165</span>
+        <span id="estimate" aria-live="polite"></span>
+       </button>
+       <button id="copy-code" title="Скопировать код" aria-label="Скопировать код КТРУ"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+      </div>
+     </div>
+    </div>
+    <div class="setup">
+     <div class="configs">
+      <fieldset><legend>Диагональ от</legend><div class="sizes" role="group" aria-label="Минимальная диагональ">
+       <button data-size="0" aria-pressed="false">14″</button>
+       <button data-size="1" aria-pressed="true">15,6″</button>
+       <button data-size="2" aria-pressed="false">16″</button>
+      </div></fieldset>
+      <div class="count"><label for="quantity">Количество, шт.</label><div class="stepper">
+       <button id="minus" aria-label="Уменьшить количество">−</button>
+       <input id="quantity" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" value="25">
+       <button id="plus" aria-label="Увеличить количество">+</button>
+      </div></div>
+     </div>
+     <div class="demo-action">
+      <button class="primary" id="sheet"><svg aria-hidden="true"><use href="#download"/></svg> Скачать черновик</button>
+      <button class="watch" data-watch><i><svg aria-hidden="true"><use href="#play"/></svg></i>Видео <small>0:07</small></button>
+     </div>
+     <button class="data-note" data-details><svg aria-hidden="true"><use href="#help"/></svg> Демо · цены условные</button>
     </div>
    </div>
-   <a href="#video">Видеотека</a>
-   <a href="#start">Внедрение</a>
-   <a href="#questions">Вопросы</a>
-   <a href="#contacts">Контакты</a>
-  </nav>
-  <div class="connect">
-   <a class="tel" href="tel:+74952150246">+7 (495) 215-02-46</a>
-   <a href="https://t.me/f2c_official" class="tg" target="_blank" rel="noopener noreferrer" aria-label="F2C в Telegram"><svg><use href="#telegram"/></svg></a>
-   <a class="btn" href="https://f2c.ru/services/ii-sreda/#ais-form" target="_blank" rel="noopener noreferrer"><span class="application">Оставить заявку</span><span class="mobile-application">Заявка</span> <svg><use href="#arrow"/></svg></a>
-   <button id="hamburger" class="icon" aria-label="Меню" aria-controls="nav" aria-expanded="false"><svg><use href="#menu"/></svg></button>
-  </div>
- </div>
-</header>
-<main id="content">
- <section class="experiment" data-world="earth" aria-labelledby="heading">
+  </section>
+ <section class="experiment scene" id="pendulum-app" hidden data-world="earth" aria-labelledby="heading">
   <div class="setting" aria-hidden="true">
    <div class="light-field"><svg viewBox="0 0 1200 800" preserveAspectRatio="none"><g id="waves"></g></svg></div>
-   <div class="landscape lunar"><img src="assets/studio/moon.webp" width="1672" height="941" alt="" fetchpriority="high"></div>
+   <div class="landscape lunar"><img src="assets/studio/moon.webp" width="1672" height="941" alt="" fetchpriority="low"></div>
    <div class="landscape martian"><img src="assets/studio/mars.webp" width="1672" height="941" alt="" fetchpriority="low"></div>
   </div>
   <div class="wrap presentation">
    <div class="request">
-    <p class="speaker"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Запрос учителя физики</p>
-    <h1 id="heading"><span>«Сделай для урока</span> <em>маятник Ньютона»</em></h1>
-    <p class="pitch">В Инфохабе вы описываете задачу в чате. ИИ&nbsp;создаёт приложение.</p>
+    <p class="speaker"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Урок физики</p>
+    <h2 id="heading"><span>«Сделай для урока</span> <em>маятник Ньютона»</em></h2>
+    <div class="demo-action"><button class="watch" data-watch><i><svg aria-hidden="true"><use href="#play"/></svg></i>Смотреть видео <small>0:02</small></button></div>
    </div>
    <div class="apparatus">
     <img class="earthrise" src="assets/studio/moon.webp" width="1672" height="941" aria-hidden="true" alt="">
@@ -98,12 +141,12 @@
        <ellipse cx="474" cy="527" rx="454" ry="76" opacity=".58"/>
        <ellipse cx="485" cy="528" rx="392" ry="44" opacity=".86"/>
       </g>
-      <image href="assets/studio/back.webp" width="1000" height="600"/>
+      <image id="rig-back" href="assets/studio/back.webp" width="1000" height="600"/>
       <g id="contacts-layer" fill="url(#shade)"></g>
       <g id="wires"></g>
       <g id="weights"></g>
       <g pointer-events="none" id="impact-light" opacity="0" fill="url(#glint)"><ellipse rx="67" ry="8"/><circle r="23" /></g>
-      <image href="assets/studio/front.webp" width="1000" height="600" pointer-events="none"/>
+      <image id="rig-front" href="assets/studio/front.webp" width="1000" height="600" pointer-events="none"/>
      </svg>
     </div>
     <div class="physics">
@@ -120,19 +163,107 @@
      <button id="restart" class="remote" aria-label="Показать с начала" title="Показать с начала"><svg><use href="#again"/></svg></button>
     </div>
    </div>
-   <div class="next-steps">
-    <a class="btn" href="#demo" id="try">Что ещё умеет Инфохаб <svg><use href="#arrow"/></svg></a>
-    <button class="film-link" data-movie="lessons"><span><svg><use href="#play"/></svg></span>Экран учителя <small>0:06</small></button>
-   </div>
   </div>
  </section>
- <section class="block demo" id="demo" aria-labelledby="demo-h">
-  <div class="wrap">
-   <div class="centre">
-    <p class="eyebrow">Другие приложения</p>
-    <h2 id="demo-h">Что собрать для вас?</h2>
-    <p class="explain" id="lead">Выберите задачу. Измените данные и посмотрите, как приложение отреагирует.</p>
+  <section class="scene director" id="director-app" aria-labelledby="dir-title" hidden>
+   <div class="shell executive">
+    <div class="today">
+     <p class="speaker"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Дашборд директора</p>
+     <h2 id="dir-title">Где сегодня<br><em>больше пропусков?</em></h2>
+    </div>
+    <div class="report">
+     <div class="report-top">
+      <button id="scope" title="Вернуться к сводке школы">Вся школа</button>
+      <div class="days" role="group" aria-label="День"><button data-day="1" aria-pressed="false">Вчера</button><button data-day="0" aria-pressed="true">Сегодня</button></div>
+     </div>
+     <div class="totals" aria-live="polite">
+      <div><p>Посещаемость</p><strong id="rate">94,2%</strong><small id="attended">1 187 из 1 260</small></div>
+      <div><p>Отсутствуют</p><strong id="absent">73</strong><small id="delta-absent">ученика</small></div>
+      <div><p>Средний балл</p><strong id="score">4,21</strong><small id="delta-score">из 5</small></div>
+     </div>
+     <div class="chart-toolbar">
+      <div role="group" aria-label="Показатель графика"><button data-metric="0" aria-pressed="true">Пропуски</button><button data-metric="1" aria-pressed="false">Балл</button></div>
+      <span>По параллелям</span>
+     </div>
+     <div class="columns" role="group" aria-label="Выберите параллель"></div>
+     <div class="insight"><svg aria-hidden="true"><use href="#spark"/></svg> <span id="finding"></span></div>
+    </div>
+    <div class="actions-dir">
+     <div class="demo-action"><button class="primary" id="report-download"><svg aria-hidden="true"><use href="#download"/></svg> Скачать сводку</button><button class="watch" data-watch><i><svg aria-hidden="true"><use href="#play"/></svg></i>Видео <small>0:07</small></button></div>
+     <p class="data-note"><svg aria-hidden="true"><use href="#help"/></svg> Учебные данные</p>
+    </div>
    </div>
+  </section>
+  <section class="scene showing" hidden aria-labelledby="short-name">
+   <div class="cinematic">
+    <div class="movie-top">
+     <button id="return"><svg aria-hidden="true"><use href="#right"/></svg> <span>К приложению</span></button>
+     <h2 id="short-name">Закупки КТРУ</h2>
+     <button class="all-video" data-panel="video"><svg aria-hidden="true"><use href="#films"/></svg> <span>Видеотека</span></button>
+    </div>
+    <div class="short" id="player">
+     <video id="snippet" playsinline muted loop preload="none" aria-label="Видео из презентации Инфохаба"></video>
+     <button id="on-image" aria-label="Воспроизведение или пауза"><i><svg aria-hidden="true"><use href="#play"/></svg></i></button>
+     <div class="player-tools">
+      <button id="playback" aria-label="Пауза"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+      <output id="clock">0:00</output>
+      <input id="seek" aria-label="Перемотка видео" type="range" min="0" max="1000" value="0">
+      <span id="length">0:07</span>
+      <button id="frame-mode" aria-label="Показать полный кадр" aria-pressed="false"><svg aria-hidden="true"><use href="#monitor"/></svg></button>
+      <button id="full" aria-label="На весь экран"><svg aria-hidden="true"><use href="#fullsize"/></svg></button>
+     </div>
+    </div>
+    <div class="movie-base"><span id="note">Фрагмент презентации</span><button id="proceed"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+   </div>
+  </section>
+ </main>
+ <div class="dock" aria-label="Навигация по презентации">
+  <div class="trackbar">
+   <div class="gesture-info"><svg aria-hidden="true"><use href="#mouse"/></svg> <span class="wheel-hint">Прокрутите к видео</span><span class="swipe-hint">Свайп вверх к видео</span></div>
+   <div class="track" aria-label="Ход презентации"></div>
+   <div class="arrows">
+    <button id="prev" aria-label="Назад"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    <button id="next" aria-label="Дальше"><svg aria-hidden="true"><use href="#right"/></svg></button>
+   </div>
+  </div>
+  <div class="choices" role="group" aria-label="Демоприложения">
+   <button data-scene="0" aria-pressed="true">
+    <span class="tile-graphic computer"><img src="assets/studio/laptop.webp" width="1536" height="1024" alt=""></span>
+    <span class="line"><small>01</small><span>Закупки КТРУ</span></span><svg aria-hidden="true"><use href="#right"/></svg>
+   </button>
+   <button data-scene="1" aria-pressed="false">
+    <span class="tile-graphic mini-cradle"><svg viewBox="0 0 1000 600" aria-hidden="true" id="mini"><use href="#rig-back"/><g id="mini-parts"></g><use href="#rig-front"/></svg></span>
+    <span class="line"><small>02</small><span>Маятник<span> Ньютона</span></span></span><svg aria-hidden="true"><use href="#right"/></svg>
+   </button>
+   <button data-scene="2" aria-pressed="false">
+    <span class="tile-graphic graph"><svg viewBox="0 0 100 74" aria-hidden="true"><defs><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75ebdb"/><stop offset="1" stop-color="#04929a"/></linearGradient><linearGradient id="blush" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffa4b6"/><stop offset="1" stop-color="#ee526f"/></linearGradient></defs>
+     <g fill="url(#glass)" stroke="none"><rect x="7" width="15" rx="4" height="24" y="43"/><rect x="29" width="15" rx="4" height="39" y="28"/><rect x="51" width="15" rx="4" height="28" y="39"/><rect x="73" width="15" rx="4" height="51" y="16" fill="url(#blush)"/></g><path d="M5 33 32 15 56 24 83 4m-9-.5 10 0 -1 9" stroke="#1b494e" stroke-width="3.2" fill="none"/></svg></span>
+    <span class="line"><small>03</small><span><span>Дашборд директора</span><b>Директор</b></span></span><svg aria-hidden="true"><use href="#right"/></svg>
+   </button>
+  </div>
+ </div>
+</div>
+<dialog id="details" aria-labelledby="brief-name">
+ <div class="drawer-header"><h2 id="brief-name">Черновик закупки</h2><button class="icon" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+ <div class="details-main">
+  <div class="thumb-line"><img src="assets/studio/laptop.webp" alt="" width="1536" height="1024"><div><h3 id="order-name">Ноутбук</h3><span id="order-qty"></span></div></div>
+  <dl>
+   <div><dt>Пример КТРУ</dt><dd><a id="ref" target="_blank" rel="noopener noreferrer"><span></span> <svg aria-hidden="true"><use href="#ext"/></svg></a></dd></div>
+   <div><dt>Диагональ экрана</dt><dd id="diagonal"></dd></div>
+   <div><dt>Цена за штуку</dt><dd id="unit"></dd></div>
+   <div><dt>Сумма</dt><dd id="cost"></dd></div>
+  </dl>
+  <p>Подбор по диагонали из трёх примеров без подключения к ЕИС. Цены условные. Перед закупкой проверьте актуальную позицию и характеристики в <a href="https://zakupki.gov.ru/epz/ktru/search/results.html" target="_blank" rel="noopener noreferrer">каталоге ЕИС ↗</a>.</p>
+  <button class="primary" id="make-sheet"><svg aria-hidden="true"><use href="#download"/></svg> Скачать черновик CSV</button>
+ </div>
+</dialog>
+<dialog id="extras" aria-labelledby="extras-title">
+ <div class="drawer-header"><h2 id="extras-title">Приложения</h2>
+  <div class="jump"><button data-panel="demo" aria-label="Приложения"><svg aria-hidden="true"><use href="#apps"/></svg></button><button data-panel="video" aria-label="Видеотека"><svg aria-hidden="true"><use href="#films"/></svg></button><button data-panel="contacts" aria-label="Контакты"><svg aria-hidden="true"><use href="#chat"/></svg></button></div>
+  <button class="icon" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#x"/></svg></button>
+ </div>
+ <section class="block demo" id="demo" aria-label="Другие приложения" hidden>
+  <div class="wrap">
    <div class="choose-app">
     <div class="segments audience" role="group" aria-label="Выберите тип организации">
      <button data-audience="school" aria-pressed="true">Для школ</button><button data-audience="university" aria-pressed="false">Для вузов</button>
@@ -144,18 +275,13 @@
    </div>
    </div>
    <div class="lab" id="lab"></div>
-   <div class="lab-bottom"><span>Демо использует учебные данные. Все четыре примера работают без подключения к ИИ.</span>
+   <div class="lab-bottom"><span>Примеры на учебных данных</span>
     <button class="link share" type="button"><svg><use href="#copy"/></svg>Поделиться примером</button>
    </div>
   </div>
  </section>
- <section class="block videos" id="video" aria-labelledby="video-h">
+ <section class="block videos" id="video" aria-label="Видеотека" hidden>
   <div class="wrap">
-   <div class="centre">
-    <p class="eyebrow">Видеотека · на примере школы</p>
-    <h2 id="video-h">Инфохаб в работе.</h2>
-    <p class="explain">Посмотрите, как директор, завуч и учителя решают свои задачи.</p>
-   </div>
    <div class="cinema">
     <div class="player-panel">
      <div class="screen" id="screen">
@@ -170,35 +296,14 @@
    </div>
   </div>
  </section>
- <section class="block rollout" id="start" aria-labelledby="roll-h">
-  <div class="wrap">
-   <div class="centre"><p class="eyebrow">Внедрение</p><h2 id="roll-h">С чего начать?</h2></div>
-   <div class="steps">
-    <article><span class="step-ico"><svg><use href="#chat"/></svg></span><h3>Выберите задачу</h3><p id="pick-txt">Возьмите один отчёт, который коллеги готовят вручную. Определите, что директор должен увидеть на планёрке.</p><a class="link" href="#demo">Выбрать пример <svg><use href="#arrow"/></svg></a></article>
-    <article><span class="step-ico"><svg><use href="#tickets"/></svg></span><h3>Согласуйте доступ</h3><p>Обсудите с ИТ-отделом, какие системы можно подключить, какие поля нужны приложению и кто увидит результат.</p><a class="link" href="https://f2c.ru/services/ii-sreda/#ais-mcp" target="_blank" rel="noopener noreferrer">Как работает MCP <svg><use href="#ext"/></svg></a></article>
-    <article><span class="step-ico"><svg><use href="#summary"/></svg></span><h3>Проверьте результат</h3><p>Попросите показать приложение на тестовых данных. Сверьте расчёт с источником и откройте его под разными ролями.</p><a class="link" href="#contacts">Обсудить показ <svg><use href="#arrow"/></svg></a></article>
-   </div>
-  </div>
- </section>
- <section class="block qa" id="questions" aria-labelledby="faq-h">
-  <div class="wrap duo"><div><p class="eyebrow">Вопросы и ответы</p><h2 id="faq-h">До запуска.</h2>
-   <a class="link" href="https://f2c.ru/services/ii-sreda/" target="_blank" rel="noopener noreferrer">ИИ-среда F2C <svg><use href="#ext"/></svg></a></div>
-  <div class="accordion">
-   <details><summary>Как устроен опыт с маятником?</summary><p>За основу взяли эпизод с маятником Ньютона из ролика F2C. Для этой страницы сделали отдельную модель со сменой силы тяжести. При одной и той же длине нити и амплитуде время между ударами на Луне примерно в 2,46 раза больше, чем на Земле. В модели шары одинаковые, удары упругие, сопротивление воздуха и трение отсутствуют. <button class="link" data-movie="lessons">Посмотреть фрагмент из ролика</button></p></details>
-   <details open><summary>Чем приложение отличается от ответа в чате?</summary><p>Для разового вопроса достаточно ответа. Если на каждой планёрке нужна одна и та же сводка, удобнее открыть сохранённое приложение и обновить показатели.</p></details>
-   <details><summary>У нас уже есть журнал и другие системы. Что изменится?</summary><p>Начните с задачи, которую приходится выполнять вручную. Например, сопоставьте посещаемость из журнала с расписанием. Сначала проверьте, можно ли подключить нужные источники и какие данные они отдают.</p></details>
-   <details><summary>Кто решает, какие данные доступны?</summary><p>Организация определяет разрешённые источники и роли сотрудников вместе с ИТ-службой и специалистами по информационной безопасности. Состав подключений, место хранения и права доступа нужно проверить до запуска.</p></details>
-   <details><summary>Можно ли проверить свой сценарий?</summary><p>Да. Подготовьте описание задачи, пример входных данных без персональной информации и желаемый результат. Передайте этот пример команде F2C для обсуждения демонстрации.</p></details>
-  </div></div>
- </section>
- <section class="block contact" id="contacts" aria-labelledby="contact-h">
+ <section class="block contact" id="contacts" aria-labelledby="contact-h" hidden>
   <div class="wrap duo">
    <div><p class="eyebrow">Демонстрация Инфохаба</p><h2 id="contact-h">Что покажем<br>вашей школе?</h2>
-   <p class="explain">Выберите задачу для встречи с F2C. Мы подготовим текст письма, который вы сможете изменить перед отправкой.</p>
-   <div class="addresses"><a href="tel:+74952150246">+7 (495) 215-02-46</a><a href="mailto:info@f2c.ru">info@f2c.ru</a></div></div>
+   <p class="explain">Выберите тему и отредактируйте письмо перед отправкой.</p>
+   <div class="addresses"><a href="https://t.me/f2c_official" target="_blank" rel="noopener noreferrer">Telegram ↗</a><a href="tel:+74952150246">+7 (495) 215-02-46</a><a href="mailto:info@f2c.ru">info@f2c.ru</a></div></div>
    <div class="brief">
     <label for="topic">Задача для демонстрации</label>
-    <select id="topic"><option value="summary">Посещаемость</option><option value="tickets">Заявки на ремонт</option><option value="math">Учебные задания</option><option value="other">Другая задача</option></select>
+    <select id="topic"><option value="ktru">Закупки КТРУ</option><option value="pendulum">Маятник Ньютона</option><option value="summary">Посещаемость</option><option value="tickets">Заявки на ремонт</option><option value="math">Учебные задания</option><option value="other">Другая задача</option></select>
     <textarea id="message" rows="5" maxlength="800" aria-label="Текст письма"></textarea>
     <small>Не указывайте персональные данные. Текст остаётся в вашем браузере.</small>
     <div class="row"><a id="email" class="btn" href="mailto:info@f2c.ru">Открыть письмо <svg><use href="#arrow"/></svg></a><button class="link" id="copy-brief"><svg><use href="#copy"/></svg>Копировать</button></div>
@@ -206,11 +311,8 @@
    </div>
   </div>
  </section>
-</main>
-<footer><div class="wrap">
- <div class="foot-top"><a href="https://f2c.ru/" class="brand"><img width="139" height="99" alt="F2C" src="assets/f2c.png"></a><a href="https://f2c.ru/services/ii-sreda/">ИИ-среда</a><a href="https://f2c.ru/#projects">Проекты F2C</a><a href="https://t.me/f2cinfo">Telegram</a><a href="https://vk.com/f2cofficial">ВКонтакте</a><a href="#top" class="icon" aria-label="Наверх"><svg><use href="#up"/></svg></a></div>
- <div class="foot-legal"><span>Инфохаб · Демонстрационная страница</span><a href="https://f2c.ru/#privacy">Политика обработки персональных данных</a></div>
-</div></footer>
+
+</dialog>
 <dialog id="film" aria-labelledby="film-name"><div class="modal-top"><h3 id="film-name">Презентация Инфохаба</h3><button class="icon" id="close" aria-label="Закрыть видео"><svg><use href="#x"/></svg></button></div>
  <video id="feature" playsinline preload="none" controls></video><div class="film-foot"><p id="film-caption"></p><a href="media/infohub.mp4" download class="link" id="download-clip">Скачать видео <svg><use href="#download"/></svg></a></div>
 </dialog>

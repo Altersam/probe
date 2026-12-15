@@ -6,33 +6,14 @@ const $$=(q,base=document)=>Array.from(base.querySelectorAll(q));
 const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-const nav=$('#nav'),drop=$('#dropdown'),db=$('.drop-button'),hamb=$('#hamburger');
-function dropdown(open){db.setAttribute('aria-expanded',String(open));drop.hidden=!open}
-function menu(open){hamb.setAttribute('aria-expanded',String(open));nav.classList.toggle('shown',open);$('use',hamb).setAttribute('href',open?'#x':'#menu');if(!open)dropdown(false)}
-hamb.onclick=()=>menu(!nav.classList.contains('shown'));
-db.onclick=()=>dropdown(drop.hidden);
-nav.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
-document.addEventListener('click',e=>{if(!e.target.closest('.nav-group'))dropdown(false);if(!e.composedPath().includes($('.mast'))&&nav.classList.contains('shown'))menu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!drop.hidden){dropdown(false);db.focus()}else if(nav.classList.contains('shown')){menu(false);hamb.focus()}}});
 $('#waves').innerHTML=Array.from({length:15},(_,j)=>'<path d="M 0 '+(15+j*57)+' C 420 '+(j*57-60)+' 780 '+(j*53+118*Math.cos(j*.46))+' 1250 '+(86+j*45)+'"/>').join('');
-let waiting=false;
-const sections=$$('section[id]');
-function handleScroll(){
- $('#header').classList.toggle('solid',window.scrollY>15);
- let at=sections.filter(s=>s.getBoundingClientRect().top<=window.innerHeight*.36).pop()?.id;
- if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)at='contacts';
- $$('nav>a').forEach(l=>l.classList.toggle('active',l.hash==='#'+at));
- db.classList.toggle('active',at==='demo');waiting=false
-}
-window.addEventListener('scroll',()=>{if(!waiting){waiting=true;requestAnimationFrame(handleScroll)}},{passive:true});
-window.addEventListener('resize',()=>{if(innerWidth>940&&nav.classList.contains('shown'))menu(false);handleScroll()});
-handleScroll();
 let toastTimer;
-function notify(s){clearTimeout(toastTimer);$('#alert').textContent=s;$('#alert').classList.add('on');toastTimer=setTimeout(()=>$('#alert').classList.remove('on'),3300)}
+window.probeTools={notify,copyText};
+function notify(s){clearTimeout(toastTimer);const toast=$('#alert');($('dialog[open]')||document.body).append(toast);$('#alert').textContent=s;$('#alert').classList.add('on');toastTimer=setTimeout(()=>$('#alert').classList.remove('on'),3300)}
 async function copyText(s,msg){
  try{await navigator.clipboard.writeText(s);notify(msg)}
  catch{
-  const area=document.createElement('textarea');area.value=s;area.style.position='fixed';area.style.top='0';area.style.opacity='0';document.body.append(area);
+  const area=document.createElement('textarea');area.value=s;area.style.position='fixed';area.style.top='0';area.style.opacity='0';($('dialog[open]')||document.body).append(area);
   const el=document.activeElement;area.focus();area.select();let ok=false;
   try{ok=document.execCommand('copy')}catch{}
   area.remove();el?.focus({preventScroll:true});if(ok)notify(msg);else window.prompt('Скопируйте текст',s)
@@ -61,15 +42,15 @@ resetMath();
 function tally(){let day=tracker.days[tracker.period],n=0,z=0;day.forEach(([a,b])=>{n+=a;z+=b});return {day,n,z,low:day.flatMap(([a,b],j)=>a*100/b<tracker.limit?[fmtClass(j)]:[])}}
 function audience(){
  $$('[data-audience]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.audience==='school')===school)));
- $('#lead').textContent=school?'Сводку для директора, журнал заявок или тренажёр для урока? Выберите пример и измените данные.':'Сводку для деканата, журнал заявок или тренажёр для семинара? Выберите пример и измените данные.';
- $('#pick-txt').textContent=school?'Возьмите один отчёт, который коллеги готовят вручную. Определите, что директор должен увидеть на планёрке.':'Возьмите один отчёт, который сотрудники деканата готовят вручную. Определите, что нужно увидеть на совещании.';
+
+
  $('#contact-h').innerHTML=school?'Что покажем<br>вашей школе?':'Что покажем<br>вашему вузу?'
 }
 const drafts={};
 const draftKey=()=>Number(school)+':'+$('#topic').value;
 function refreshBrief(){
  const what=$('#topic').value;
- const desc={summary:'сводку посещаемости по '+(school?'классам':'группам')+' с настраиваемым порогом '+tracker.limit+' %',tickets:'журнал заявок на ремонт техники с распределением по '+(school?'кабинетам':'аудиториям')+' и статусам',math:'тренажёр по '+(school?'уравнениям':'производным')+' с проверкой ответов',other:'следующую задачу на тестовых данных — '};
+ const desc={ktru:'подбор позиции КТРУ для закупки ноутбуков',pendulum:'интерактивный маятник Ньютона',summary:'сводку посещаемости по '+(school?'классам':'группам')+' с настраиваемым порогом '+tracker.limit+' %',tickets:'журнал заявок на ремонт техники с распределением по '+(school?'кабинетам':'аудиториям')+' и статусам',math:'тренажёр по '+(school?'уравнениям':'производным')+' с проверкой ответов',other:'следующую задачу на тестовых данных — '};
  const old=drafts[draftKey()];
  $('#message').value=old??('Здравствуйте! Хотим посмотреть Инфохаб для '+(school?'школы':'вуза')+'. Покажите, пожалуйста, '+desc[what]+(what==='other'?'':'. Подскажите, какие данные и права доступа для этого нужны.'));mailTo()
 }
@@ -168,7 +149,7 @@ const movies={
  infohub:['Инфохаб для образования','Вся презентация','1:33','infohub','Полная версия презентации F2C.','Сотрудники школы решают повседневные задачи в Инфохабе. Директор открывает сводку показателей, завуч смотрит отзывы, специалист подбирает позицию КТРУ. Затем показаны приложения для уроков и школьных служб.']
 };
 const list=$('#chapters'),vid=$('#chapter'),play=$('#screen-play'),film=$('#film'),feature=$('#feature');
-let current='summary',savedPos=0;
+let current='purchase',savedPos=0;
 function src(k){return localAsset('media/'+k+'.mp4')}
 function poster(k){return localAsset('frames/'+k+'.webp')}
 function startPlayer(v,from=0){
@@ -184,7 +165,7 @@ function choose(k,start=false){
  $$('#chapters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.clip===k)));
  if(start){launchChapter()}
 }
-list.innerHTML=Object.entries(movies).filter(([id])=>id!=='infohub').map(([id,[title,role,dur,cover]])=>'<button data-clip="'+id+'" aria-pressed="false"><img loading="lazy" src="'+poster(cover)+'" width="160" height="90" alt=""><span>'+title+'<small>'+role+'</small></span><b>'+dur+'</b></button>').join('');
+list.innerHTML=['purchase','lessons','summary','reviews','campus'].map(id=>[id,movies[id]]).map(([id,[title,role,dur,cover]])=>'<button data-clip="'+id+'" aria-pressed="false"><img loading="lazy" src="'+poster(cover)+'" width="160" height="90" alt=""><span>'+title+'<small>'+role+'</small></span><b>'+dur+'</b></button>').join('');
 const reduction=window.matchMedia('(prefers-reduced-motion:reduce)');
 $$('[data-clip]').forEach(btn=>btn.onclick=()=>{choose(btn.dataset.clip,true);if(innerWidth<=760)$('#screen').scrollIntoView({block:'center',behavior:reduction.matches?'instant':'smooth'})});
 function launchChapter(){

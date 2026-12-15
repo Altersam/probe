@@ -12,7 +12,7 @@ const worlds={
  mars:{g:3.71,words:['«А как качается','маятник на Марсе?»']}
 };
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let world='earth', visible=true, playing=!reduce.matches, simTime=0, followUp=!reduce.matches;
+let world='earth', visible=!('IntersectionObserver' in window), playing=!reduce.matches, simTime=0, followUp=!reduce.matches;
 let angle=-amplitude, velocity=0, peak=amplitude, grab=null;
 let spark=0, frame=0, last=null, inModal=false;
 const at=(el,k,v)=>el.setAttribute(k,v);
@@ -155,7 +155,7 @@ play.onclick=()=>{if(playing){freeze();return}resume()};
 $('#restart').onclick=()=>{followUp=true;simTime=0;setWorld('earth');release(-1);resume()};
 reduce.addEventListener('change',()=>{if(reduce.matches)freeze()});
 document.addEventListener('visibilitychange',()=>{last=null;queue()});
-new MutationObserver(()=>{inModal=$('#film').open;last=null;queue()}).observe($('#film'),{attributes:true,attributeFilter:['open']});
+for(const dialog of document.querySelectorAll('dialog'))new MutationObserver(()=>{inModal=!!$('dialog[open]');last=null;queue()}).observe(dialog,{attributes:true,attributeFilter:['open']});
 if('IntersectionObserver' in window)new IntersectionObserver(items=>{
  visible=items[0].isIntersecting;last=null;queue()
 }).observe(svg);
