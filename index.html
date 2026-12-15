@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f9f9f9">
   <meta name="robots" content="noindex, noarchive">
-  <meta name="description" content="Подберите пример позиции КТРУ для ноутбуков, запустите маятник на Луне и посмотрите сводку директора в демоприложениях Инфохаба.">
+  <meta name="description" content="Подберите пример позиции КТРУ для ноутбуков или планшетов, запустите маятник на Луне и посмотрите сводку директора в демоприложениях Инфохаба.">
   <meta property="og:title" content="ИИ-среда F2C · Инфохаб в действии">
   <meta property="og:description" content="Закупки КТРУ, маятник Ньютона и дашборд директора. Меняйте параметры прямо в браузере.">
   <meta property="og:image" content="https://altersam.github.io/probe/assets/preview.jpg">
@@ -13,12 +13,13 @@
   <link rel="icon" href="assets/f2c.png">
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/studio/laptop.webp" as="image">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="story.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="story.css?v=4">
+  <link rel="stylesheet" href="show.css?v=4">
   <title>ИИ-среда F2C · Демо Инфохаба</title>
-  <script defer src="cradle.js?v=3"></script>
-  <script defer src="app.js?v=3"></script>
-  <script defer src="story.js?v=3"></script>
+  <script defer src="cradle.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
+  <script defer src="story.js?v=4"></script>
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -49,6 +50,12 @@
  <symbol id="fullsize" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></symbol>
  <symbol id="pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></symbol>
  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 17v-6h-1M12 7v.5"/></symbol>
+ <symbol id="notebook" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="1.8"/><path d="M4 16 1.5 19q-.4 1 1 1h19q1.4 0 1-1L20 16M10 17h4"/></symbol>
+ <symbol id="slate" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.6"/><path d="M10.5 18.5h3"/></symbol>
+ <symbol id="ram" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M2 9h3m-3 6h3m4 4v3m6-3v3m4-13h3m-3 6h3"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+ <symbol id="project" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="3"/><path d="M8 21h8M12 18v3M10 7v7l5.5-3.5Z"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="M16 4 4 16l-1 5 5-1L20 8a2.83 2.83 0 0 0-4-4Zm-2 2 4 4"/></symbol>
 </svg>
 <a class="skip" href="#content">Перейти к приложению</a>
 <div class="showroom">
@@ -71,19 +78,25 @@
     <div class="intro">
      <p class="speaker"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Инфохаб <span class="slash">/</span> Закупки</p>
      <h1 id="buy-title">Подбери КТРУ<br><em>для <span id="what">25 ноутбуков</span></em></h1>
+     <div class="type-switch" role="group" aria-label="Вид устройства">
+      <i></i>
+      <button data-type="laptop" aria-pressed="true"><svg aria-hidden="true"><use href="#notebook"/></svg> Ноутбук</button>
+      <button data-type="tablet" aria-pressed="false"><svg aria-hidden="true"><use href="#slate"/></svg> Планшет</button>
+     </div>
     </div>
     <div class="showcase">
-     <div id="device">
+     <div id="device" data-product="laptop">
       <div class="shadow"></div>
       <div id="machine">
-       <img src="assets/studio/laptop.webp" width="1536" height="1024" alt="Ноутбук с бирюзово-коралловой заставкой" fetchpriority="high" draggable="false">
-       <div class="shine"></div>
+       <div class="hardware pc"><img src="assets/studio/laptop.webp" width="1536" height="1024" alt="Ноутбук" fetchpriority="high" draggable="false"><div class="shine"></div></div>
+       <div class="hardware tab" aria-hidden="true"><img src="assets/studio/tablet.webp" width="1536" height="1024" alt="Планшет" draggable="false"><div class="shine"></div></div>
       </div>
       <div class="ruler"><svg aria-hidden="true"><use href="#size"/></svg> <span id="inches">15,6″</span></div>
+      <div class="mem-badge"><svg aria-hidden="true"><use href="#ram"/></svg> <span id="ram-flag">16 ГБ</span></div>
       <div class="scanner" aria-hidden="true"></div>
       <div class="selection">
-       <button id="review" aria-haspopup="dialog" aria-label="Открыть карточку позиции КТРУ">
-        <span class="found"><i><svg aria-hidden="true"><use href="#check"/></svg></i><span id="result">Позиция КТРУ</span> <svg aria-hidden="true"><use href="#right"/></svg></span>
+       <button id="review" aria-label="Открыть готовую карточку КТРУ">
+        <span class="found"><i><svg aria-hidden="true"><use href="#check"/></svg></i><span id="result">Карточка готова</span> <svg aria-hidden="true"><use href="#right"/></svg></span>
         <span id="code" aria-live="polite">26.20.11.110-00000165</span>
         <span id="estimate" aria-live="polite"></span>
        </button>
@@ -93,35 +106,79 @@
     </div>
     <div class="setup">
      <div class="configs">
-      <fieldset><legend>Диагональ от</legend><div class="sizes" role="group" aria-label="Минимальная диагональ">
+      <fieldset><legend id="diagonal-label">Диагональ от</legend><div class="sizes" role="group" aria-labelledby="diagonal-label">
        <button data-size="0" aria-pressed="false">14″</button>
        <button data-size="1" aria-pressed="true">15,6″</button>
        <button data-size="2" aria-pressed="false">16″</button>
       </div></fieldset>
-      <div class="count"><label for="quantity">Количество, шт.</label><div class="stepper">
+      <fieldset><legend>ОЗУ, ГБ</legend><div class="sizes memory" role="group" aria-label="Объём оперативной памяти в гигабайтах">
+       <button data-ram="0" aria-pressed="false">8</button>
+       <button data-ram="1" aria-pressed="true">16</button>
+       <button data-ram="2" aria-pressed="false">32</button>
+      </div></fieldset>
+      <div class="count"><label for="quantity">Кол-во, шт.</label><div class="stepper">
        <button id="minus" aria-label="Уменьшить количество">−</button>
        <input id="quantity" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" value="25">
        <button id="plus" aria-label="Увеличить количество">+</button>
       </div></div>
      </div>
      <div class="demo-action">
-      <button class="primary" id="sheet"><svg aria-hidden="true"><use href="#download"/></svg> Скачать черновик</button>
+      <button class="primary" id="build">Открыть карточку <svg aria-hidden="true"><use href="#arrow"/></svg></button>
       <button class="watch" data-watch><i><svg aria-hidden="true"><use href="#play"/></svg></i>Видео <small>0:07</small></button>
      </div>
-     <button class="data-note" data-details><svg aria-hidden="true"><use href="#help"/></svg> Демо · цены условные</button>
+     <p class="data-note"><svg aria-hidden="true"><use href="#help"/></svg> Демо · цены условные</p>
     </div>
+   </div>
+  </section>
+  <section class="scene ready" id="card-app" aria-labelledby="card-h" hidden>
+   <div class="order-shell">
+    <div class="receipt">
+     <div class="purchase-overview">
+      <div class="doc-label"><span><svg aria-hidden="true"><use href="#check"/></svg></span> Карточка КТРУ</div>
+      <h2 id="card-h">Ноутбук</h2>
+      <img class="ordered pc" width="1536" height="1024" src="assets/studio/laptop.webp" alt="">
+      <img class="ordered tab" width="1536" height="1024" src="assets/studio/tablet.webp" alt="" hidden>
+      <div class="bill"><small>Итого за <span id="order-qty"></span></small><strong id="cost"></strong></div>
+     </div>
+     <div class="purchase-facts">
+      <div class="ref-heading">Позиция в справочнике</div>
+      <div class="ref-line"><a id="ref" target="_blank" rel="noopener noreferrer"><span></span> <svg aria-hidden="true"><use href="#ext"/></svg></a><button id="copy-order" aria-label="Скопировать КТРУ"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+      <dl>
+       <div><dt>Диагональ экрана</dt><dd id="diagonal"></dd></div>
+       <div><dt>Оперативная память</dt><dd id="ram-selected"></dd></div>
+       <div id="built-in" hidden><dt>Встроенная память</dt><dd>от 120 ГБ</dd></div>
+       <div id="navigation-row" hidden><dt>ГЛОНАСС</dt><dd>Да</dd></div>
+       <div><dt>Цена за штуку</dt><dd id="unit"></dd></div>
+      </dl>
+      <p class="caveat">Учебный пример. Цены условные. Проверьте позицию в <a href="https://zakupki.gov.ru/epz/ktru/search/results.html" target="_blank" rel="noopener noreferrer">ЕИС ↗</a>.</p>
+      <div class="doc-actions">
+       <button id="sheet"><svg aria-hidden="true"><use href="#download"/></svg> Скачать CSV</button>
+       <button id="edit"><svg aria-hidden="true"><use href="#pen"/></svg> Изменить</button>
+      </div>
+     </div>
+    </div>
+    <button class="primary launch" data-watch><span><svg aria-hidden="true"><use href="#play"/></svg></span>Как это работает <small>0:07</small></button>
    </div>
   </section>
  <section class="experiment scene" id="pendulum-app" hidden data-world="earth" aria-labelledby="heading">
   <div class="setting" aria-hidden="true">
    <div class="light-field"><svg viewBox="0 0 1200 800" preserveAspectRatio="none"><g id="waves"></g></svg></div>
+   <div class="starfield"></div>
    <div class="landscape lunar"><img src="assets/studio/moon.webp" width="1672" height="941" alt="" fetchpriority="low"></div>
    <div class="landscape martian"><img src="assets/studio/mars.webp" width="1672" height="941" alt="" fetchpriority="low"></div>
   </div>
   <div class="wrap presentation">
    <div class="request">
-    <p class="speaker"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Урок физики</p>
-    <h2 id="heading"><span>«Сделай для урока</span> <em>маятник Ньютона»</em></h2>
+    <p class="speaker"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Физика</p>
+    <h2 id="heading"><span>Маятник Ньютона</span><em><span id="place">на Земле</span></em></h2>
+    <div class="meter" aria-label="График угла отклонения крайнего шара">
+     <div class="meter-label"><span><i></i>sin α <b id="sin-a">−0,755</b></span><span><i></i>cos α <b id="cos-a">0,656</b></span><span>α <b id="alpha">−49°</b></span></div>
+     <div class="trace">
+      <canvas id="waveform" width="900" height="180" role="img" aria-label="Изменение синуса и косинуса угла отклонения от вертикали за последние четыре секунды"></canvas>
+      <div class="ticks" aria-hidden="true"><span>+1</span><span>0</span><span>−1</span></div>
+     </div>
+     <div class="meter-base"><span>g = <b id="gravity">9,80</b> м/с²</span><span id="interval"></span></div>
+    </div>
     <div class="demo-action"><button class="watch" data-watch><i><svg aria-hidden="true"><use href="#play"/></svg></i>Смотреть видео <small>0:02</small></button></div>
    </div>
    <div class="apparatus">
@@ -151,7 +208,7 @@
     </div>
     <div class="physics">
      <span id="gesture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H2m3-3L2 5l3 3m11-3h6m-3 3 3-3-3-3M8 14V6a1.8 1.8 0 0 1 3.6 0v5.5V10a1.7 1.7 0 0 1 3.4 0v2-1a1.65 1.65 0 0 1 3.3 0v2a1.6 1.6 0 0 1 3.2 0v2a9 9 0 0 1-3 7H10l-6-7a1.8 1.8 0 0 1 2.6-2.5Z"/></svg>Потяните крайний шар</span>
-     <span id="interval" aria-live="polite"></span>
+
     </div>
     <div class="instruments">
      <div class="planet-rail" role="group" aria-label="Выберите место опыта">
@@ -202,7 +259,10 @@
      <button class="all-video" data-panel="video"><svg aria-hidden="true"><use href="#films"/></svg> <span>Видеотека</span></button>
     </div>
     <div class="short" id="player">
-     <video id="snippet" playsinline muted loop preload="none" aria-label="Видео из презентации Инфохаба"></video>
+     <div class="aperture">
+      <video id="snippet" playsinline muted preload="none" aria-label="Видео из презентации Инфохаба"></video>
+      <img class="still" alt="" aria-hidden="true">
+     </div>
      <button id="on-image" aria-label="Воспроизведение или пауза"><i><svg aria-hidden="true"><use href="#play"/></svg></i></button>
      <div class="player-tools">
       <button id="playback" aria-label="Пауза"><svg aria-hidden="true"><use href="#pause"/></svg></button>
@@ -216,12 +276,14 @@
     <div class="movie-base"><span id="note">Фрагмент презентации</span><button id="proceed"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
    </div>
   </section>
+  <div class="bridge" aria-hidden="true"><div class="halo"></div><div class="orb-track"></div></div>
  </main>
  <div class="dock" aria-label="Навигация по презентации">
   <div class="trackbar">
    <div class="gesture-info"><svg aria-hidden="true"><use href="#mouse"/></svg> <span class="wheel-hint">Прокрутите к видео</span><span class="swipe-hint">Свайп вверх к видео</span></div>
    <div class="track" aria-label="Ход презентации"></div>
    <div class="arrows">
+    <button id="autoplay" aria-label="Автопоказ" aria-pressed="false" title="Запустить показ всей презентации"><svg aria-hidden="true"><use href="#play"/></svg> <span>Автопоказ</span><i></i></button>
     <button id="prev" aria-label="Назад"><svg aria-hidden="true"><use href="#right"/></svg></button>
     <button id="next" aria-label="Дальше"><svg aria-hidden="true"><use href="#right"/></svg></button>
    </div>
@@ -243,20 +305,6 @@
   </div>
  </div>
 </div>
-<dialog id="details" aria-labelledby="brief-name">
- <div class="drawer-header"><h2 id="brief-name">Черновик закупки</h2><button class="icon" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
- <div class="details-main">
-  <div class="thumb-line"><img src="assets/studio/laptop.webp" alt="" width="1536" height="1024"><div><h3 id="order-name">Ноутбук</h3><span id="order-qty"></span></div></div>
-  <dl>
-   <div><dt>Пример КТРУ</dt><dd><a id="ref" target="_blank" rel="noopener noreferrer"><span></span> <svg aria-hidden="true"><use href="#ext"/></svg></a></dd></div>
-   <div><dt>Диагональ экрана</dt><dd id="diagonal"></dd></div>
-   <div><dt>Цена за штуку</dt><dd id="unit"></dd></div>
-   <div><dt>Сумма</dt><dd id="cost"></dd></div>
-  </dl>
-  <p>Подбор по диагонали из трёх примеров без подключения к ЕИС. Цены условные. Перед закупкой проверьте актуальную позицию и характеристики в <a href="https://zakupki.gov.ru/epz/ktru/search/results.html" target="_blank" rel="noopener noreferrer">каталоге ЕИС ↗</a>.</p>
-  <button class="primary" id="make-sheet"><svg aria-hidden="true"><use href="#download"/></svg> Скачать черновик CSV</button>
- </div>
-</dialog>
 <dialog id="extras" aria-labelledby="extras-title">
  <div class="drawer-header"><h2 id="extras-title">Приложения</h2>
   <div class="jump"><button data-panel="demo" aria-label="Приложения"><svg aria-hidden="true"><use href="#apps"/></svg></button><button data-panel="video" aria-label="Видеотека"><svg aria-hidden="true"><use href="#films"/></svg></button><button data-panel="contacts" aria-label="Контакты"><svg aria-hidden="true"><use href="#chat"/></svg></button></div>

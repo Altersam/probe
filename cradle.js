@@ -7,12 +7,13 @@ const {sin,cos,abs,min,max,sqrt,PI}=Math, rad=PI/180, ca=cos(11*rad),sa=sin(11*r
 const proj=(x,y,z)=>[500+100*(x*ca+y*sa),300-100*((z-1.80)*ce+se*(y*ca-x*sa))];
 const pivot=3.917, L=pivot-.98, amplitude=49*rad, length=.43;
 const worlds={
- earth:{g:9.80,words:['«Сделай для урока','маятник Ньютона»']},
- moon:{g:1.62,words:['«А теперь запусти','маятник на Луне»']},
- mars:{g:3.71,words:['«А как качается','маятник на Марсе?»']}
+ earth:{g:9.80,where:'на Земле'},
+ moon:{g:1.62,where:'на Луне'},
+ mars:{g:3.71,where:'на Марсе'}
 };
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let world='earth', visible=!('IntersectionObserver' in window), playing=!reduce.matches, simTime=0, followUp=!reduce.matches;
+let world='earth',visible=false,playing=!reduce.matches,simTime=0,followUp=!reduce.matches;
+let gravity=9.8,originG=gravity,elapsed=2,autoStage=0;
 let angle=-amplitude, velocity=0, peak=amplitude, grab=null;
 let spark=0, frame=0, last=null, inModal=false;
 const at=(el,k,v)=>el.setAttribute(k,v);
@@ -44,37 +45,85 @@ const light=$('#impact-light');
 function draw(){
  const shift=L*sin(angle);
  for(const {i,root,shade,wires,reflection} of mass){
+
   const swinging=(i===0&&angle<0)||(i===4&&angle>0);
   const x=i-2+(swinging?shift:0),z=pivot-L*(swinging?cos(angle):1);
   const pos=proj(x,0,z);
-  moves(root,pos);
+  if((i===0||i===4)||!root.hasAttribute('transform'))moves(root,pos);
   const away=i<2?max(-shift,0):i>2?max(shift,0):0;
   at(reflection,'opacity',min(1,away*1.35));
+  if(i>0&&i<4&&wires[0].hasAttribute('x2'))continue;
   for (const w of wires){at(w,'x2',pos[0]);at(w,'y2',pos[1])}
   moves(shade,proj(max(-3.3,min(x,3.3)),0,.005));
   at(shade,'opacity',.92*Math.pow(.14,z-.98)*max(0,min(1,3.55-abs(x))));
  }
  at(light,'opacity',spark);
 }
+// Both traces are functions of the instantaneous signed displacement from vertical.
+const canvas=$('#waveform'),ctx=canvas.getContext('2d');
+const history=[],span=4;
+let traceTime=0,lastPlot=-1,letterTimer;
+const sinField=$('#sin-a'),cosField=$('#cos-a'),alphaField=$('#alpha'),gField=$('#gravity'),interval=$('#interval');
+const number=(n,d=2)=>n.toFixed(d).replace('.',',').replace('-','−');
+const show=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+function sample(force=false){
+ const t=traceTime;
+ if(!force&&history.length&&t-history.at(-1)[0]<1/65)return;
+ if(history.length&&t===history.at(-1)[0])history.pop();
+ history.push([t,sin(angle),cos(angle)]);
+ while(history.length>2&&history[1][0]<t-span-.03)history.shift();
+}
+function paintTrace(){
+ const {width:w,height:h}=canvas;
+ const top=14,middle=h/2,range=middle-top;
+ show(sinField,number(sin(angle),3));
+ show(cosField,number(cos(angle),3));
+ show(alphaField,number(angle/rad,1)+'°');
+ ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#84a8b94a';ctx.lineWidth=1.6;
+ ctx.beginPath();
+ for(let i=0;i<9;i++){const x=i*(w-15)/8;ctx.moveTo(x,top);ctx.lineTo(x,h-top)}
+ for(let i=-1;i<=1;i++){ctx.moveTo(0,middle+range*i);ctx.lineTo(w-15,middle+range*i)}
+ ctx.stroke();
+ ctx.lineJoin='round';ctx.lineCap='round';
+ if(!history.length)return;
+ for(let idx=1;idx<=2;idx++){
+  const color=world==='earth'?(idx===1?'#008380':'#d34469'):(idx===1?'#69f4de':'#ff829c');
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=4.5;
+  let x=0,y=0;
+  for(const sample of history){
+   x=(1-(traceTime-sample[0])/span)*(w-15);y=middle-sample[idx]*range;
+   ctx.lineTo(x,y)
+  }
+  ctx.stroke();
+  ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,7.7,0,2*PI);ctx.fill();
+ }
+}
 function label(){
  // Complete elliptic integral using the arithmetic–geometric mean.
  let a=1,b=cos(peak/2);
  for(let i=0;i<5;i++)[a,b]=[(a+b)/2,sqrt(a*b)];
- const half=PI*sqrt(length/worlds[world].g)/a;
- $('#interval').textContent=half.toFixed(2).replace('.',',')+' с между ударами';
+ show(interval,number(PI*sqrt(length/gravity)/a)+' с между ударами');
+ show(gField,number(gravity));
 }
-function setWorld(id){
+function setWorld(id,instant=false){
  const changed=world!==id;
- world=id;scene.dataset.world=world;label();
- document.body.dataset.sky=world;
- const copy=worlds[id].words;
- if(changed){
-  const h=$('#heading');
-  h.children[0].textContent=copy[0];
-  h.children[1].textContent=copy[1];
-  if(!reduce.matches)h.animate([{opacity:.42,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
- }
- for(const b of worldButtons)at(b,'aria-pressed',String(b.dataset.planet===id))
+ world=id;scene.dataset.world=world;document.body.dataset.sky=world;
+ originG=gravity;elapsed=instant||reduce.matches?2:0;
+ if(elapsed>1)gravity=worlds[world].g;
+ label();
+ const word=$('#place');
+ clearTimeout(letterTimer);
+ const changeText=()=>{word.textContent=worlds[world].where};
+ for(const a of word.getAnimations())a.cancel();
+ if(changed&&!instant&&!reduce.matches){
+  const out=word.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-.23em)'}],{duration:270,easing:'ease-in',fill:'forwards'});
+  letterTimer=setTimeout(()=>{
+   out.cancel();changeText();
+   word.animate([{opacity:0,transform:'translateY(.32em)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.15,.83,.3,1)'});
+  },270)
+ }else changeText();
+ for(const b of worldButtons)at(b,'aria-pressed',String(b.dataset.planet===id));
 }
 function control(){
  let title=playing?'Приостановить опыт':'Запустить опыт';
@@ -89,15 +138,21 @@ function equilibrium(){
  // Equal masses, elastic collision. Transfer velocity to the far pendulum.
  spark=.96;moves(light,proj(velocity>0?1.5:-1.5,0,.98))
 }
+// Integrate in dimensionless pendulum time. A change of planet varies the time scale
+// without teleporting a ball or changing the selected release angle.
 function integrate(dt){
- // Velocity Verlet steps capped at 1/240 s keep energy steady even at 30 Hz.
  const n=Math.ceil(dt*240);if(!n)return;
- const step=dt/n, force=worlds[world].g/length;
+ const step=dt/n;
  for(let k=0;k<n;k++){
-  const prev=angle;
-  velocity-=.5*force*sin(angle)*step;
-  angle+=velocity*step;
-  velocity-=.5*force*sin(angle)*step;
+  if(elapsed<1.38){
+   elapsed+=step;
+   const t=min(1,elapsed/1.38);
+   gravity=originG+(worlds[world].g-originG)*(t*t*(3-2*t));
+  }
+  const tau=step*sqrt(gravity/length),prev=angle;
+  velocity-=.5*sin(angle)*tau;
+  angle+=velocity*tau;
+  velocity-=.5*sin(angle)*tau;
   if((prev<0&&angle>=0)||(prev>0&&angle<=0))equilibrium()
  }
  spark=max(0,spark-dt*7.9);
@@ -105,14 +160,13 @@ function integrate(dt){
 function tick(time){
  frame=0;
  if(!playing||!visible||grab||document.hidden||inModal){last=null;return}
- const dt=last===null?0:min(.083,max(0,(time-last)/1000));
- last=time;simTime+=dt;
- if(followUp&&simTime>=2.07){
-  followUp=false;setWorld('moon');
-  // Change worlds at the turning point, so the amplitude stays the same.
-  release(1)
- }else integrate(dt);
- draw();queue()
+ const dt=last===null?0:min(.10,max(0,(time-last)/1000));
+ last=time;simTime+=dt;traceTime+=dt;
+ if(followUp&&simTime>=3.05&&autoStage===0){autoStage=1;setWorld('moon')}
+ if(followUp&&simTime>=7.18&&autoStage===1){autoStage=2;followUp=false;setWorld('mars')}
+ integrate(dt);draw();sample();
+ if(time-lastPlot>30||dt===0){lastPlot=time;label();paintTrace()}
+ queue()
 }
 function queue(){
  if(!frame&&playing&&visible&&!document.hidden&&!inModal&&!grab)frame=requestAnimationFrame(tick)
@@ -120,7 +174,7 @@ function queue(){
 function resume(){
  last=null;playing=true;control();queue()
 }
-function freeze(){playing=false;last=null;control()}
+function freeze(){playing=false;last=null;control();sample(true);label();paintTrace()}
 function startPull(e,index){
  if(grab||!e.isPrimary||e.button!==0)return;
  e.preventDefault();
@@ -137,29 +191,27 @@ function pull(e){
  const {left,width}=svg.getBoundingClientRect();
  const x=((e.clientX-left)/width*10-5)/ca;
  const a=Math.asin(min(.822,max(0,(x*grab.side-2)/L)));
- angle=a*grab.side;draw()
+ angle=a*grab.side;draw();sample(true);paintTrace()
 }
 function drop(e){
  if(!grab||e.pointerId!==grab.id)return;
  const {side,moved}=grab;
  grab=null;svg.classList.remove('dragging');
  if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);
- release(side,moved&&abs(angle)>.07?abs(angle):amplitude);resume()
+ release(side,moved&&abs(angle)>.07?abs(angle):amplitude);resume();sample(true);paintTrace()
 }
 svg.addEventListener('pointermove',pull);
 for(const event of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(event,drop);
 for(const b of worldButtons)b.addEventListener('click',()=>{
- followUp=false;setWorld(b.dataset.planet);release(-1);resume()
+ followUp=false;setWorld(b.dataset.planet);if(!playing)resume()
 });
 play.onclick=()=>{if(playing){freeze();return}resume()};
-$('#restart').onclick=()=>{followUp=true;simTime=0;setWorld('earth');release(-1);resume()};
-reduce.addEventListener('change',()=>{if(reduce.matches)freeze()});
+$('#restart').onclick=()=>{reset(true);resume()};
+reduce.addEventListener('change',()=>{if(reduce.matches){followUp=false;freeze();setWorld(world,true)}});
 document.addEventListener('visibilitychange',()=>{last=null;queue()});
 for(const dialog of document.querySelectorAll('dialog'))new MutationObserver(()=>{inModal=!!$('dialog[open]');last=null;queue()}).observe(dialog,{attributes:true,attributeFilter:['open']});
-if('IntersectionObserver' in window)new IntersectionObserver(items=>{
- visible=items[0].isIntersecting;last=null;queue()
-}).observe(svg);
 function fitScenery(){
+ if(scene.hidden)return;
  const box=svg.getBoundingClientRect(),h=scene.getBoundingClientRect();
  const horizon=(box.top-h.top)+box.height*.77;
  const width=scene.clientWidth;
@@ -172,5 +224,16 @@ function fitScenery(){
 fitScenery();
 if('ResizeObserver' in window)new ResizeObserver(fitScenery).observe(scene);
 else window.addEventListener('resize',fitScenery);
-setWorld('earth');release();control();queue()
+function reset(tour=true){
+ simTime=0;last=null;autoStage=0;followUp=tour&&!reduce.matches;
+ setWorld('earth',true);release();history.length=0;traceTime=0;
+ sample(true);paintTrace();control()
+}
+function active(value){
+ visible=value;last=null;
+ if(value){fitScenery();paintTrace();queue()}
+ else if(frame){cancelAnimationFrame(frame);frame=0}
+}
+window.labPhysics={active,fit:fitScenery,reset,show:()=>{reset();resume()},get planet(){return world}};
+reset();
 })();
