@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4e7">
+<meta name="robots" content="noindex,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Как разработать и выпустить ИнфоХаб. Прокручивайте игровую карту, чтобы увидеть развилки у МЭШ, требования 152-ФЗ и путь от модуля до платформы.">
+<meta property="og:title" content="ИнфоХаб · Дорога к запуску">
+<meta property="og:description" content="Карта решений для команды разработки. Путь от первого файла до независимых авторов.">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1L29 6V16Q27 25 16 31Q5 25 3 16V6Z' fill='%23055c50' stroke='%23f4bc5c' stroke-width='2'/%3E%3Cpath d='M9 15l5 5 9-10' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="world.webp" as="image"><link rel="preload" href="tokens.webp" as="image">
+<title>ИнфоХаб · Дорога к запуску</title>
+<style>@font-face{font-family:Manrope;src:url(../assets/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ink:#172e32;--teal:#086654;--dust:#52625d;--gold:#955411;--coral:#b43731;--mint:#eaf4e5;--sheet:#f8f7ea;--stick:3.85rem;--width:min(90vw,75rem);font:500 clamp(15px,min(1.31vw,2.18vh),23px)/1.52 Manrope,Arial,sans-serif;color:var(--ink);background:#eeeeda;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;scroll-padding-top:var(--stick)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,form{margin:0}
+body{overflow-x:hidden}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0;text-align:left}
+:focus-visible{outline:3px solid #1977b8;outline-offset:4px}
+svg{display:block}
+strong,b{font-weight:800}
+h1,h2,h3{letter-spacing:-.048em;font-weight:800;line-height:1.08;text-wrap:balance}
+p{color:#314643;text-wrap:pretty;letter-spacing:-.012em}
+h2{font-size:2.28rem;line-height:1.13}
+h3{font-size:1.23rem;letter-spacing:-.031em;line-height:1.23}
+.icon{width:1.23em;height:1.23em;flex:none}
+em{font-style:normal;color:var(--teal)}
+[hidden]{display:none!important}
+#bar{position:sticky;top:0;z-index:11;background:#fcfbf2f0;backdrop-filter:blur(16px);border-bottom:1px solid #2e53331c;box-shadow:0 6px 24px #37361103}
+.rail{display:flex;align-items:center;width:min(92vw,81rem);height:var(--stick);margin:auto;gap:1.15rem}
+.brand{font-size:1.24rem;letter-spacing:-.055em;font-weight:800;display:flex;align-items:center;gap:.55rem;white-space:nowrap}
+.brand svg{height:2.16rem;width:2.16rem;filter:drop-shadow(0 2px 2px #33351d25)}
+.kbar{font-size:.84rem;font-weight:680;letter-spacing:-.01em;color:#485950;border-left:1px solid #243b3a26;padding-left:1.07rem;white-space:nowrap}
+.meter{height:.3rem;position:relative;background:#d8dfce;border-radius:20px;flex:1;margin:0 1.24rem}
+.meter>i{position:absolute;background:linear-gradient(90deg,#328e68,#06765b);width:0;inset:0 auto 0 0;border-radius:inherit}
+#milestones i{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#c9d2c2;box-shadow:0 0 0 2px #faf9ef;width:.52rem;height:.52rem}
+#milestones i.past{background:#08775d}
+.position{display:flex;gap:1rem;font-weight:750;font-size:.81rem;align-items:center;color:#204b43}
+#counter{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#map{position:relative;overflow:clip;isolation:isolate}
+.station{position:relative;background:linear-gradient(180deg,var(--paper) 0%,var(--paper) 75%,var(--next) 100%);isolation:isolate}
+.station:first-child{background:radial-gradient(ellipse 52% 59% at 73% 41%,#c9e6d3,transparent),linear-gradient(185deg,#f9f4df 1%,#f6f1db 62%,var(--next))}
+.board{position:relative;margin:0 auto;width:var(--width);min-height:max(42.4rem,min(88svh,51rem));isolation:isolate}
+.intro .board{height:max(39rem,calc(100svh - var(--stick)));min-height:0;max-height:61rem}
+.terrain{position:absolute;inset:0;z-index:-2;overflow:visible;pointer-events:none}
+.rings,.hill{position:absolute;color:#709170;opacity:.34;pointer-events:none}
+.rings{width:46%;aspect-ratio:1.12;background:var(--contour) no-repeat center/contain}
+.r0{right:-13%;top:2%;transform:rotate(14deg)}.r1{left:-25%;top:1%;transform:rotate(-55deg)}.r2{right:-22%;bottom:3%;transform:rotate(125deg)}.r3{left:-24%;bottom:1%;transform:rotate(180deg)}
+.intro .r0{width:62%;top:-4%;right:-4%;opacity:.49}
+.hill{width:39%;height:100%;background:radial-gradient(ellipse closest-side,#96b69499,transparent)}
+.h0{left:-19%;bottom:-6%}.h1{right:-18%;top:0}.h2{right:10%;top:-10%}
+#map:after{position:absolute;inset:0;content:"";z-index:8;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' fill='%23000' opacity='.45' filter='url(%23w)'/%3E%3C/svg%3E");opacity:.13;mix-blend-mode:multiply}
+.road{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+.wood{position:absolute;width:var(--w);left:var(--x);top:var(--y);opacity:.69;filter:saturate(.64)}
+.wood:nth-last-child(3){left:-1.55rem}.wood:nth-last-child(2){left:auto;right:-1.55rem}.wood:last-child{left:49%;opacity:.55;width:2.4rem}
+.wood:after{content:"";position:absolute;top:102%;left:44%;width:6px;height:4px;background:#a0ae73;border-radius:70%;box-shadow:11px 5px 0 #bac58c,19px -5px 0 #c6b394,34px 11px 0 #b5c69c}
+.piece{--image:url(world.webp);--bx:0%;--by:0%;--size:300%;--clip:inset(0);display:block;position:relative;width:100%;aspect-ratio:1;pointer-events:none;user-select:none;filter:drop-shadow(0 9px 5px #58412523)}
+.piece:before{content:"";position:absolute;inset:0;background-image:var(--image);background-repeat:no-repeat;background-size:var(--size) var(--size);background-position:var(--bx) var(--by);clip-path:var(--clip)}
+.workshop,.vault,.market,.shield,.scales,.counter{--bx:50%}
+.gate,.cloud,.light,.pines,.sign,.toolkit{--bx:100%}
+.city,.vault,.cloud,.parcel,.scales,.sign{--by:50%}
+.cliff,.market,.light,.alarm,.counter,.toolkit{--by:100%}
+.van,.shield,.pines,.parcel,.scales,.sign,.alarm,.counter,.toolkit{--image:url(tokens.webp)}
+.campus{--clip:inset(0 0 2.8% 0)}
+.city{--clip:inset(0 1.7% 0 0)}
+.gate{--clip:inset(0 0 .4% 1%)}
+.shield{--clip:inset(2% 2% 3% 3%)}
+.van{--clip:inset(0 3% 1% 3%)}
+.alarm{--clip:inset(0 9% 0 0)}.counter{--size:291%;--bx:46.8%;--clip:inset(2% 1% 0 1%)}
+.toolkit{--clip:inset(0 0 2% 1%)}
+.scales{--clip:inset(0 0 4% 1%)}
+.sign{--clip:inset(2% 0% 3% 1%)}
+#car{position:fixed;left:0;top:0;z-index:7;display:grid;place-items:center;pointer-events:none;width:clamp(58px,5.25rem,117px);aspect-ratio:1;will-change:transform;transform:translate3d(-200px,-200px,0)}
+#car .piece{filter:drop-shadow(.05rem .4rem .24rem #2a2a1860)}
+#car b{position:absolute;top:95%;background:#144e43;line-height:1;color:#fffdec;font-size:.64rem;letter-spacing:.03em;padding:.35rem .5rem;border-radius:.42rem;border:1.5px solid #fff9e2;box-shadow:0 .2rem .43rem #0d3a3930;white-space:nowrap}
+.intro #car{width:6rem}
+.opening{position:absolute;width:51%;left:0;top:46.2%;transform:translateY(-50%);z-index:2}
+.chapter,.small-caps{display:flex;align-items:center;gap:.55rem;text-transform:uppercase;font-size:.7rem;line-height:1.3;letter-spacing:.1em;color:var(--teal);font-weight:800}
+.chapter .num{display:inline-grid;place-items:center;flex:none;width:2.28rem;height:1.78rem;line-height:1.1;letter-spacing:.015em;border-radius:.4rem;background:#184e43;color:#fff9e8;font-size:.82rem;box-shadow:0 .14rem #103932}
+.chapter i,.scroll i{display:inline-block;width:.27rem;height:.27rem;background:currentColor;opacity:.57;border-radius:50%}
+.chapter .icon{width:1.28rem;height:1.28rem}
+.chapter>span:not(.num){color:#556655;letter-spacing:.065em}
+h1{font-size:6.12rem;line-height:1.08;letter-spacing:-.077em;color:#132f32;margin:1.28rem 0 1.55rem}
+h1>span{display:block;margin-top:.32rem;font-size:.586em;color:var(--teal);letter-spacing:-.065em}
+.introtext{font-size:1.21rem;line-height:1.54;max-width:31rem;letter-spacing:-.028em}
+.mission,.promise{display:flex;align-items:center;gap:.85rem;margin-top:1.9rem;max-width:29.9rem}
+.mission .piece,.promise .piece{flex:0 0 3.75rem}
+.mission p,.promise p{font-size:.96rem;line-height:1.5}
+.mission b,.promise b{display:block;color:#164b41;font-size:1.04rem;letter-spacing:-.019em;margin-bottom:.19rem}
+.key{display:flex;gap:1.26rem;margin-top:2.3rem;font-size:.81rem;font-weight:680;color:#354f47;flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:.43rem}
+.key i{display:inline-block;height:.54rem;width:1.56rem;background:#128162;border-radius:.16rem;box-shadow:0 0 0 .11rem #fffefa,0 .11rem .09rem .13rem #d3c7a6}
+.key span:nth-child(2) i{background:#d59c37}
+.key span:nth-child(3) i{background:#ce5646}
+.scroll{display:flex;align-items:center;gap:.57rem;position:absolute;bottom:5%;left:0;font-size:.83rem;font-weight:760;color:#31574e}
+.scroll span{width:2.08rem;height:2.08rem;border-radius:50%;border:1px solid #4d705649;display:grid;place-items:center}
+.scroll .icon{animation:nudge 2.45s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(.17rem)}}
+.starting,.ravine,.nextland,.heroWood,.endpoint{position:absolute;transform:translate(-50%,-50%)}
+.starting{left:74%;top:21%;width:min(26%,34svh)}
+.ravine{left:89%;top:69%;width:min(18.9%,27svh)}
+.nextland{left:59%;top:78.5%;width:min(17%,26svh)}
+.starting .piece,.goal .piece,.diorama .piece{filter:drop-shadow(.1rem .82rem .5rem #6b542326)}
+.heroWood{width:5.7%}
+.hw1{left:89%;top:40%}.hw2{left:56%;top:26%;width:4.7%}.hw3{left:72%;top:90%;width:4%}
+.starting .sign,.ravine .sign,.goal .sign{position:absolute;bottom:4%;left:50%;transform:translateX(-50%) rotate(-2deg)}
+.starting .sign{left:90%;bottom:18%;transform:translateX(-50%) rotate(3deg)}
+.ravine .sign{color:#fff7e6;background:#ae3930;border-color:#913529;box-shadow:0 .19rem #823528,0 .32rem .62rem #70301c28}
+.sign{display:inline-flex;align-items:center;justify-content:center;gap:.43rem;white-space:nowrap;padding:.48rem .91rem;border:1px solid #b4995f80;border-radius:.42rem;background:linear-gradient(#fffdf1,#f9efcc);color:#4d4526;font-size:.83rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;box-shadow:0 .19rem #c8b787,0 .32rem .62rem #6f56232a;transform:rotate(-1.4deg)}
+.sign:before,.sign:after{content:"";width:.29rem;height:.29rem;background:#ab874d;box-shadow:0 1px #fff3;border-radius:50%;display:block}
+.sign i{display:none}
+.fork .board{display:grid;grid-template-columns:43% 14% 43%;grid-template-rows:minmax(18rem,1.26fr) minmax(13rem,1fr) minmax(5.8rem,.49fr);align-items:center;padding:0 0 .35rem}
+.fork .pitch{grid-area:1/1;width:99%;padding:1.24rem 0 .22rem}
+.fork.reverse .pitch{grid-area:1/3;justify-self:end}
+.pitch h2{margin:.75rem 0 .72rem}
+.situation{font-size:1.025rem;line-height:1.45}
+.refs{display:flex;gap:.29rem 1rem;flex-wrap:wrap;align-items:center;margin-top:.76rem}
+.law,.refs a,.source{display:inline-flex;align-items:center;gap:.42rem;text-decoration:none;color:#075d51;font-weight:750;line-height:1.43;font-size:.82rem;min-height:1.65rem;letter-spacing:-.01em}
+.law span,.refs a,.source{text-decoration:underline;text-decoration-color:#0f78636b;text-underline-offset:.19rem;text-decoration-thickness:1px}
+.law .icon{width:1.12rem;height:1.12rem}
+.law:hover span,.refs a:hover,.source:hover{text-decoration-color:currentColor}
+.law:hover,.refs a:hover,.source:hover{color:#8e480b}
+.diorama{text-align:center;position:relative;isolation:isolate}
+.fork .diorama{grid-area:1/3;width:min(62%,17rem);justify-self:center;align-self:center;padding-top:.45rem}
+.fork.reverse .diorama{grid-area:1/1}
+.diorama:before,.goal:before,.starting:before,.nextland:before{content:"";position:absolute;width:120%;aspect-ratio:1.95;top:63%;left:-10%;background:radial-gradient(ellipse closest-side,#7c975043,#87a54016 68%,transparent);transform:rotate(-5deg);z-index:-1}
+.diorama figcaption{text-align:center;position:relative;display:block;margin-top:-1.48rem;min-height:1.97rem}
+.diorama .landmark:not(.campus,.vault,.cloud,.city,.gate,.workshop,.market,.cliff){width:81%;margin:auto}
+.option{position:relative;min-width:0;width:75%;border-radius:1.03rem;background:#fffef6ed;box-shadow:0 4px 0 #ded7bc,0 .82rem 1.32rem -.69rem #665b3533;border:1px solid #553d1524;padding:1.12rem 1.35rem 1.22rem;grid-area:2/1;--tone:#b2372c;--pale:#fce5d8}
+.option:before{position:absolute;content:"";background:var(--tone);width:.33rem;left:0;top:1.24rem;height:1.5rem;border-radius:0 5px 5px 0}
+.option:after{content:"";position:absolute;right:-.92rem;top:50%;height:2px;background:var(--tone);width:.92rem;opacity:.6}
+.option.good{--tone:#006851;--pale:#dff4e7;background:#fafff5f2}
+.option.weak,.option.detour{--tone:#875309;--pale:#f9edc9}
+.direction{display:flex;align-items:center;gap:.46rem;color:var(--tone);font-weight:800;font-size:.72rem;letter-spacing:.075em;text-transform:uppercase;line-height:1.25}
+.direction svg{width:1.5rem;height:1.5rem;padding:.19rem;background:var(--pale);border-radius:50%;stroke-width:2.2}
+.option h3{margin:.56rem 0 .47rem}
+.option p{font-size:.94rem;line-height:1.46}
+.fork.reverse .option:not(.good),.fork:not(.reverse) .option.good{grid-area:2/3;justify-self:end}
+.fork.reverse .option:not(.good):after,.fork:not(.reverse) .option.good:after{left:-.92rem;right:auto}
+.proof{display:flex;align-items:flex-start;gap:.66rem;font-size:.91rem;line-height:1.48;font-weight:670;position:relative}
+.proof p{color:#1c5147}
+.proof .icon{width:1.47rem;height:1.47rem;color:#17735e}
+.fork .proof{grid-area:3/3;width:94%;justify-self:end;align-self:center;padding:.1rem 0 1rem}
+.fork.reverse .proof{grid-area:3/1;justify-self:start}
+.endpoint{top:68%;left:38%;width:7.8%;pointer-events:none}
+.endpoint.cliff{width:10%;top:69%}
+.endpoint.danger{width:5.8%}
+.reverse .endpoint{left:62%}
+.stop .board{display:grid;grid-template-columns:35% 20% 45%;align-items:center}
+.island{grid-area:1/1;position:relative;text-align:center;padding:1rem}
+.stop .diorama{width:100%;max-width:23rem;margin:auto}
+.largeStat{font-size:1.94rem;line-height:1.17;color:#183b34;font-weight:800;letter-spacing:-.056em;margin-top:1.45rem}
+.brief{grid-area:1/3;display:flex;flex-direction:column;gap:1.2rem;padding:2.4rem 0}
+.stop.reverse .board{grid-template-columns:45% 20% 35%}
+.stop.reverse .brief{grid-area:1/1}.stop.reverse .island{grid-area:1/3}
+.steps{display:grid;gap:.94rem}
+.stepline{display:flex;gap:.85rem;position:relative;align-items:baseline}
+.stepline span{position:relative;flex:0 0 1.96rem;display:grid;place-items:center;height:1.96rem;background:#fffdf3;box-shadow:0 2px 0 #d9c99c,0 5px 9px #43391e11;border-radius:50%;border:1px solid #99834247;font-size:.75rem;color:#7a5419;font-weight:800}
+.stepline:not(:last-child) span:after{content:"";position:absolute;top:104%;left:50%;height:calc(100% + .7rem);border-left:2px dashed #9f8c5759}
+.stepline p{font-size:.94rem;line-height:1.49}.stepline strong{color:var(--ink);display:block;font-size:1.04rem;letter-spacing:-.02em;margin-bottom:.14rem}
+.brief .proof{border-top:1px solid #17645030;padding-top:1rem}
+#incident .largeStat,#fines .largeStat{color:#a0392c}
+#incident .stepLine span{color:#aa4530}
+.finish .board{display:grid;grid-template-columns:46% 20% 34%;align-items:center;grid-template-rows:auto auto;min-height:calc(100svh - var(--stick));padding:2rem 0}
+.conclusion{grid-area:1/1}
+.conclusion h2{font-size:3.2rem;line-height:1.07;letter-spacing:-.065em;margin:1.25rem 0}
+.statement{font-weight:740;font-size:1.24rem;line-height:1.44;color:#1b3d38;margin:0 0 1.02rem}
+.promise{margin:1.67rem 0 0;max-width:none}
+.goal{grid-area:1/3;position:relative}
+.exit-plan{grid-area:2/1/3/-1;display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:1.8rem;background:#fffdf1;padding:1.36rem 1.69rem;border-radius:1rem;border:1px solid #81754327;font-weight:760;letter-spacing:-.025em;font-size:.96rem;box-shadow:0 .3rem 0 #dacfa5,0 .6rem 1.2rem #8e7a5024}
+.exit-plan b{font-size:.71rem;text-transform:uppercase;letter-spacing:.07em;color:#876128}
+.exit-plan .icon{color:#16846a;transform:rotate(45deg)}
+footer{background:#fffdf2;padding:1.7rem max(calc((100vw - var(--width))/2),5%);font-size:.82rem;font-weight:790;color:#244a40}
+footer span{float:right}footer p{font-size:.81rem;color:#55685d;margin:.55rem 0 0;font-weight:550;max-width:65rem}
+#memo{padding:0;width:min(45rem,93vw);max-height:87svh;border:1px solid #faf5df;box-shadow:0 25px 100px #0f292968;background:#fffdf5;border-radius:1.2rem;color:var(--ink);overscroll-behavior:contain}
+#memo::backdrop{background:#132f327d;backdrop-filter:blur(4px)}
+.memo-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#fffdf5;border-bottom:1px solid #1128231f;padding:.83rem 1.5rem}
+.exit{border-radius:50%;width:2.4rem;height:2.4rem;border:1px solid #11282324;display:grid;place-items:center;color:#25493b}
+.exit:hover{background:#e8f4e3}
+#detail{padding:1.55rem 1.7rem 2rem;display:grid;gap:1.07rem;min-width:0}
+#detail p{font-size:.96rem;line-height:1.59}
+#detail h2{font-size:1.7rem}
+#detail h3{font-size:1.08rem}
+#detail p.note{font-size:.81rem;color:#4b625b}
+.source{display:flex;align-items:center;justify-content:space-between;padding:.63rem 0;border-bottom:1px solid #dfe3d3;font-size:.9rem}
+.penalty{font-size:.8rem;display:grid;grid-template-columns:2rem 1.8fr 1fr 1fr;padding:.6rem 0;border-top:1px solid #d8d8c6;gap:.73rem}
+.penalty b{color:#9e3f2a}.penalty span{overflow-wrap:anywhere}
+.penalty:first-child{background:#eff3e0;font-weight:760;color:#27463e}
+.penalty.on{background:#ffe5d4}
+@media(min-width:1200px) and (max-height:800px){
+ .fork .board,.stop .board{min-height:41rem}
+ .intro .board{min-height:38rem}
+ .brief{gap:.93rem;padding:1.6rem 0}
+ .fork .diorama{width:15.5rem}
+}
+@media(max-width:1120px) and (min-width:821px){
+ :root{--width:92vw}
+ .fork .option{width:78%;padding:1rem 1.07rem}
+ .option p{font-size:.91rem}
+ .fork .pitch{width:100%}
+ .board{min-height:45rem}
+ .chapter{letter-spacing:.045em;font-size:.69rem}
+ h2{font-size:2.05rem}
+ .opening h1{font-size:5.2rem}
+ .opening h1>span{font-size:.54em}
+ .wood{display:none}
+ .key{gap:.61rem;font-size:.75rem}
+ .mission{margin-top:1.3rem}
+ .mission .piece{flex-basis:3rem}
+ .introtext{max-width:95%;font-size:1.1rem}
+ .exit-plan{font-size:.82rem}
+}
+
+@media(max-width:820px){
+ :root{font-size:clamp(15px,3.8vw,18px);--stick:3.34rem;--width:min(100%,36rem);--artH:clamp(16rem,72vw,22rem)}
+ .brand{gap:.31rem;font-size:1.04rem;letter-spacing:-.05em}
+ .brand svg{width:1.76rem;height:1.76rem}
+ .kbar,.wood{display:none}
+ .rail{width:94%;gap:.6rem}.position{font-size:.72rem;gap:.55rem}
+ .meter{margin:0 .2rem;height:.22rem}
+ #region{display:none}
+ #milestones i{height:.38rem;width:.38rem}
+ .board{min-height:0}
+ .intro .board{padding:1.58rem 0 var(--artH);height:auto;min-height:calc(100svh - var(--stick));max-height:none;display:flex;align-items:center}
+ .opening{position:relative;transform:none;width:91%;left:auto;top:auto;margin:0 auto}
+ .chapter{font-size:.67rem;letter-spacing:.065em;gap:.46rem;line-height:1.36;flex-wrap:wrap}
+ .chapter .icon{width:1.12rem;height:1.12rem}
+ .chapter .num{font-size:.78rem;width:1.94rem;height:1.49rem}
+ .chapter i{width:.23rem;height:.23rem}
+ .opening h1{font-size:clamp(3.55rem,14vw,5.25rem);margin:.74rem 0 .99rem;line-height:1.06}
+ h1>span{font-size:.555em}
+ .introtext{font-size:1.04rem;line-height:1.49}
+ .mission{margin-top:1.06rem;gap:.61rem}
+ .mission b,.promise b{font-size:.96rem}
+ .mission .piece,.promise .piece{flex:0 0 2.96rem}
+ .mission p,.promise p{font-size:.91rem;line-height:1.44}
+ .key{margin-top:1.22rem;gap:.64rem;justify-content:space-between;font-size:clamp(.65rem,2.77vw,.74rem)}
+ .key span{gap:.37rem}
+ .key i{width:1.08rem;height:.42rem}
+ .scroll{bottom:1.2rem;left:auto;right:5.5%;font-size:.77rem;gap:.4rem}
+ .scroll span{width:1.62rem;height:1.62rem}
+ .starting,.ravine,.nextland,.heroWood{top:auto;transform:translate(-50%,50%)}
+ .intro .starting{left:58%;bottom:calc(var(--artH)*.748);width:calc(var(--artH)*.44)}
+ .intro .starting .sign{font-size:.65rem;left:93%;bottom:12%}
+ .intro .ravine{left:84%;bottom:calc(var(--artH)*.328);width:calc(var(--artH)*.352)}
+ .intro .ravine .sign{font-size:.65rem;left:50%;bottom:.32rem}
+ .intro .nextland{left:15%;bottom:calc(var(--artH)*.654);width:calc(var(--artH)*.4)}
+ .intro .hw1{left:28%;bottom:calc(var(--artH)*.82);width:8%}.intro .hw2{display:none}.intro .hw3{left:50%;bottom:calc(var(--artH)*.29);width:11%}
+ .sign{padding:.37rem .6rem;font-size:.74rem;gap:.34rem}
+ .sign:before,.sign:after{width:.2rem;height:.2rem}
+ .terrain .rings{width:100%;opacity:.27}
+ .r0{right:-55%;top:3%}.r1{left:-45%}.r2{right:-40%}.r3{left:-45%}
+ .intro .r0{width:122%;top:24%;right:-26%}
+ #car{width:clamp(40px,11.4vw,60px)}
+ #car b{font-size:.53rem;padding:.24rem .31rem;top:95%;border-width:1px}
+ .fork .board,.stop .board,.stop.reverse .board,.finish .board{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:1rem;padding:1.98rem 4.5% 2.36rem 20%;min-height:0;height:auto}
+ .fork .pitch,.fork.reverse .pitch{width:100%;padding:0}
+ .pitch h2{margin:.65rem 0 .66rem;line-height:1.13}
+ h2{font-size:clamp(1.63rem,6.6vw,2.2rem)}
+ h3{font-size:1.13rem}
+ .situation{font-size:1rem;line-height:1.47}
+ .refs{margin-top:.7rem;gap:.18rem .79rem}
+ .refs a,.law{min-height:2rem;font-size:.83rem}
+ .law{text-align:left}
+ .fork .diorama{order:-1;width:100%;padding:0;display:flex;align-items:center;gap:.63rem}
+ .fork .diorama .landmark,.fork .diorama .landmark:not(.campus,.vault,.cloud,.city,.gate,.workshop,.market,.cliff){width:27%;margin:0;flex-shrink:0}
+ .diorama figcaption{margin-top:0;min-height:0}
+ .diorama:before{display:none}
+ .option{width:100%;padding:1rem 1.04rem 1.16rem;box-shadow:0 3px 0 #d9d3b6,0 .5rem .96rem -.66rem #725f342b}
+ .option .direction{font-size:.69rem}
+ .option h3{margin:.43rem 0 .4rem}
+ .option p{line-height:1.47;font-size:.958rem}
+ .option:after,.fork.reverse .option:not(.good):after,.fork:not(.reverse) .option.good:after{left:-.55rem;right:auto;width:.55rem}
+ .fork .proof,.proof,.fork.reverse .proof{width:100%;font-size:.91rem;gap:.54rem;padding:.49rem 0 0}
+ .proof .icon{width:1.28rem;height:1.28rem}
+ .endpoint,.reverse .endpoint,.endpoint.cliff,.endpoint.danger{left:14%;top:var(--endY,57%);width:10%}
+ .endpoint.cliff{width:12.5%}.endpoint.danger{width:9%}
+ .island{padding:0;display:flex;align-items:center;justify-content:flex-start;gap:.85rem}
+ .stop .diorama{width:38%;margin:0}
+ .island figcaption{margin-top:-1.38rem;display:none}
+ .largeStat{font-size:1.57rem;margin:0;line-height:1.07;text-wrap:balance}
+ .brief{padding:0;gap:1rem}
+ .steps{gap:.91rem}.stepline{gap:.61rem}
+ .stepline span{flex-basis:1.62rem;height:1.62rem;font-size:.66rem}
+ .stepline p{font-size:.955rem;line-height:1.45}
+ .stepline strong{font-size:1.03rem}
+ .conclusion h2{font-size:2.35rem;margin:1.13rem 0}
+ .statement{font-size:1.11rem}
+ .goal{order:-1;width:74%;align-self:center}
+ .exit-plan{margin:0;flex-direction:column;gap:.54rem;padding:1.14rem .97rem;align-items:center;font-size:.93rem}
+ .exit-plan .icon{transform:rotate(135deg)}
+ .promise{flex-direction:column;align-items:flex-start;gap:.67rem;margin:1.04rem 0}
+ .promise .piece{width:3.3rem}
+ footer{padding:1.6rem 5%;font-size:.75rem}
+ footer p{font-size:.78rem}
+ .memo-top{padding:.56rem 1.02rem}
+ #detail{padding:1rem;gap:.89rem}
+ #detail h2{font-size:1.43rem}
+ .penalty{grid-template-columns:1.2rem 1.55fr 1fr 1fr;gap:.45rem;font-size:.74rem}
+}
+@media(max-width:420px){
+ .chapter>span:not(.num),.pitch .chapter i{display:none}
+ .intro .chapter{font-size:.64rem;gap:.39rem}
+ .key{gap:.27rem}.key i{width:.83rem}
+ .sign{white-space:normal;line-height:1.2}
+ .diorama .sign{font-size:.69rem;white-space:normal}
+ .intro .sign,.goal .sign{white-space:nowrap}
+ .intro .starting .sign{left:86%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+ @page{size:A4 landscape;margin:6mm}
+ :root{font-size:12.6px;--width:96%;--stick:0px}
+ #bar,#car,.scroll,dialog,footer{display:none!important}
+ .station{break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact;overflow:hidden}
+ .board,.finish .board,.intro .board,.fork .board,.stop .board{min-height:0;height:192mm;width:96%}
+ #map:after{display:none}
+}
+.in-dialog{overflow:hidden;scrollbar-gutter:stable}
+body[data-place="begin"] #car{width:clamp(72px,6.45rem,138px)}
+@media(max-width:820px){body[data-place="begin"] #car{width:clamp(50px,14vw,76px)}}
+@media(min-width:821px){.station:nth-of-type(even) .wood:last-child{left:52%}.station:nth-of-type(odd) .wood:last-child{left:44%}.stop .wood:last-child{display:none}}
+
+:root{--contour:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20stroke%3D%22%2390a585%22%20stroke-width%3D%22.58%22%20viewBox%3D%220%200%20340%20280%22%3E%3Cpath%20d%3D%22M202.9%20140.0L202.3%20141.7L201.5%20143.3L200.6%20144.8L199.6%20146.3L198.6%20147.7L197.3%20148.9L195.9%20150.1L194.4%20151.1L192.9%20152.1L191.6%20153.1L190.4%20154.1L189.4%20155.4L188.5%20156.7L187.6%20158.1L186.4%20159.4L185.0%20160.5L183.3%20161.2L181.4%20161.7L179.4%20161.8L177.4%20162.0L175.6%20162.1L173.7%20162.5L171.9%20163.0L170.0%20163.6L168.0%20164.1L165.9%20164.5L163.8%20164.6L161.7%20164.4L159.6%20164.1L157.6%20163.7L155.6%20163.1L153.6%20162.5L151.7%20161.6L150.1%20160.5L148.8%20159.1L147.9%20157.5L147.3%20155.7L147.0%20153.9L146.8%20152.3L146.4%20150.8L145.7%20149.5L144.7%20148.3L143.6%20147.1L142.5%20145.8L141.5%20144.5L141.0%20143.0L140.8%20141.5L140.9%20140.0L141.1%20138.5L141.4%20137.0L141.6%20135.5L141.8%20134.0L142.1%20132.5L142.5%20131.0L143.2%20129.6L144.1%20128.2L145.0%20126.8L146.0%20125.4L146.9%20124.0L147.8%20122.4L148.7%20120.8L149.9%20119.3L151.3%20117.9L153.1%20116.9L155.2%20116.4L157.6%20116.3L159.9%20116.5L162.2%20116.9L164.3%20117.3L166.3%20117.6L168.2%20117.8L170.0%20117.8L171.8%20117.8L173.7%20117.9L175.5%20118.2L177.3%20118.6L179.0%20119.0L180.8%20119.4L182.6%20119.8L184.5%20120.2L186.4%20120.6L188.2%20121.3L189.8%20122.2L191.1%20123.3L192.2%20124.7L193.1%20126.0L194.0%20127.3L195.1%20128.5L196.5%20129.7L198.1%20130.8L199.8%20132.0L201.4%20133.4L202.5%20134.9L203.2%20136.6L203.3%20138.3L202.9%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M216.1%20140.0L215.2%20142.3L214.0%20144.6L212.8%20146.7L211.5%20148.8L210.0%20150.7L208.3%20152.5L206.3%20154.1L204.2%20155.6L202.1%20156.9L200.2%20158.3L198.6%20159.8L197.2%20161.5L196.0%20163.4L194.6%20165.4L193.0%20167.2L191.0%20168.7L188.6%20169.7L185.9%20170.3L183.1%20170.6L180.4%20170.7L177.8%20171.0L175.2%20171.5L172.7%20172.2L170.0%20173.0L167.2%20173.8L164.3%20174.3L161.3%20174.4L158.4%20174.2L155.5%20173.8L152.6%20173.1L149.8%20172.4L147.0%20171.4L144.4%20170.2L142.1%20168.7L140.3%20166.7L139.0%20164.5L138.3%20162.0L137.9%20159.5L137.5%20157.2L136.9%20155.1L136.0%20153.3L134.6%20151.6L133.0%20149.9L131.4%20148.2L130.2%20146.3L129.4%20144.2L129.1%20142.1L129.3%20140.0L129.6%20137.9L129.9%20135.8L130.2%20133.7L130.5%20131.6L130.9%20129.5L131.5%20127.4L132.5%20125.4L133.7%20123.4L135.0%20121.5L136.4%20119.6L137.7%20117.6L138.9%20115.4L140.2%20113.2L141.8%20111.0L143.8%20109.1L146.4%20107.7L149.3%20106.9L152.6%20106.8L155.9%20107.1L159.0%20107.7L162.0%20108.3L164.8%20108.7L167.4%20108.9L170.0%20108.9L172.6%20108.9L175.1%20109.1L177.7%20109.5L180.2%20110.0L182.6%20110.6L185.1%20111.2L187.7%20111.7L190.3%20112.2L192.9%20112.9L195.4%20113.8L197.7%20115.1L199.5%20116.7L201.0%20118.5L202.3%20120.4L203.6%20122.3L205.2%20124.0L207.1%20125.5L209.4%20127.1L211.7%20128.8L213.9%20130.7L215.5%20132.8L216.4%20135.2L216.6%20137.6L216.1%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M229.3%20140.0L228.1%20143.0L226.6%20145.9L225.0%20148.6L223.3%20151.3L221.4%20153.8L219.2%20156.1L216.7%20158.2L214.0%20160.1L211.3%20161.8L208.8%20163.5L206.7%20165.5L205.0%20167.6L203.4%20170.1L201.7%20172.6L199.6%20175.0L197.0%20176.9L193.9%20178.2L190.4%20179.0L186.9%20179.3L183.4%20179.5L180.0%20179.9L176.7%20180.5L173.4%20181.4L170.0%20182.5L166.4%20183.4L162.7%20184.0L158.9%20184.2L155.1%20184.0L151.3%20183.4L147.7%20182.6L144.0%20181.6L140.5%20180.4L137.1%20178.9L134.2%20176.9L131.8%20174.4L130.2%20171.5L129.2%20168.3L128.7%20165.0L128.2%20162.1L127.5%20159.4L126.3%20157.0L124.5%20154.9L122.4%20152.8L120.4%20150.5L118.8%20148.0L117.8%20145.4L117.5%20142.7L117.6%20140.0L118.0%20137.3L118.5%20134.6L118.9%20132.0L119.2%20129.2L119.7%20126.5L120.5%20123.8L121.7%20121.2L123.3%20118.7L125.0%20116.3L126.8%20113.8L128.4%20111.2L130.0%20108.4L131.7%20105.5L133.7%20102.7L136.4%20100.2L139.6%2098.4L143.4%2097.4L147.6%2097.3L151.8%2097.7L155.9%2098.5L159.7%2099.2L163.3%2099.7L166.7%20100.0L170.0%20100.0L173.3%20100.1L176.6%20100.3L179.9%20100.8L183.1%20101.4L186.3%20102.2L189.4%20102.9L192.7%20103.6L196.1%20104.3L199.5%20105.1L202.7%20106.3L205.6%20108.0L207.9%20110.0L209.9%20112.4L211.5%20114.8L213.2%20117.2L215.2%20119.4L217.7%20121.4L220.6%20123.4L223.7%20125.6L226.4%20128.1L228.5%20130.8L229.7%20133.8L229.9%20136.9L229.3%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M242.4%20140.0L241.0%20143.7L239.2%20147.2L237.3%20150.6L235.2%20153.8L232.9%20156.9L230.2%20159.7L227.1%20162.2L223.8%20164.5L220.5%20166.6L217.5%20168.8L214.9%20171.1L212.8%20173.8L210.8%20176.8L208.7%20179.8L206.1%20182.7L202.9%20185.1L199.2%20186.7L195.0%20187.6L190.7%20188.1L186.4%20188.3L182.3%20188.7L178.2%20189.5L174.2%20190.6L170.0%20191.9L165.6%20193.1L161.0%20193.8L156.4%20194.1L151.8%20193.8L147.2%20193.1L142.7%20192.1L138.2%20190.9L133.9%20189.4L129.8%20187.5L126.2%20185.1L123.3%20182.0L121.3%20178.4L120.2%20174.5L119.5%20170.6L118.9%20167.0L118.0%20163.7L116.5%20160.8L114.4%20158.2L111.9%20155.6L109.4%20152.8L107.4%20149.8L106.2%20146.6L105.8%20143.3L106.0%20140.0L106.5%20136.7L107.0%20133.5L107.5%20130.2L107.9%20126.9L108.5%20123.5L109.5%20120.2L111.0%20117.0L112.9%20114.0L115.0%20111.0L117.2%20108.0L119.2%20104.8L121.1%20101.4L123.2%2097.8L125.7%2094.4L128.9%2091.4L132.9%2089.2L137.5%2088.0L142.6%2087.8L147.8%2088.3L152.8%2089.2L157.4%2090.1L161.8%2090.8L165.9%2091.1L170.0%2091.1L174.0%2091.2L178.1%2091.5L182.1%2092.0L186.0%2092.8L189.9%2093.8L193.8%2094.7L197.8%2095.5L201.9%2096.3L206.0%2097.4L210.0%2098.9L213.5%20100.8L216.4%20103.4L218.7%20106.2L220.8%20109.2L222.8%20112.1L225.3%20114.8L228.3%20117.3L231.9%20119.8L235.6%20122.4L239.0%20125.4L241.5%20128.8L243.0%20132.4L243.2%20136.2L242.4%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M255.6%20140.0L253.9%20144.3L251.8%20148.5L249.5%20152.5L247.0%20156.3L244.3%20159.9L241.1%20163.3L237.4%20166.3L233.5%20169.0L229.6%20171.5L226.1%20174.0L223.1%20176.8L220.5%20179.9L218.2%20183.4L215.7%20187.1L212.7%20190.5L208.9%20193.3L204.5%20195.2L199.5%20196.3L194.4%20196.8L189.4%20197.1L184.5%20197.6L179.7%20198.5L175.0%20199.8L170.0%20201.3L164.8%20202.7L159.4%20203.6L153.9%20203.9L148.4%20203.5L143.1%20202.7L137.7%20201.5L132.5%20200.1L127.3%20198.4L122.5%20196.2L118.2%20193.3L114.9%20189.7L112.5%20185.4L111.1%20180.8L110.3%20176.2L109.7%20171.9L108.6%20168.0L106.8%20164.6L104.3%20161.5L101.3%20158.4L98.4%20155.2L96.0%20151.6L94.6%20147.8L94.1%20143.9L94.3%20140.0L94.9%20136.1L95.6%20132.3L96.1%20128.4L96.6%20124.5L97.4%20120.5L98.5%20116.6L100.3%20112.8L102.5%20109.2L105.1%20105.7L107.6%20102.2L109.9%2098.4L112.2%2094.4L114.7%2090.2L117.6%2086.1L121.4%2082.5L126.1%2079.9L131.6%2078.5L137.6%2078.3L143.8%2078.9L149.6%2080.0L155.2%2081.1L160.3%2081.8L165.2%2082.2L170.0%2082.3L174.8%2082.3L179.6%2082.6L184.3%2083.3L188.9%2084.3L193.5%2085.4L198.1%2086.4L202.8%2087.4L207.7%2088.4L212.6%2089.6L217.2%2091.4L221.4%2093.7L224.8%2096.7L227.6%20100.1L230.0%20103.6L232.4%20107.0L235.3%20110.2L238.9%20113.1L243.1%20116.1L247.5%20119.2L251.5%20122.7L254.5%20126.7L256.2%20131.0L256.5%20135.5L255.6%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M268.8%20140.0L266.8%20145.0L264.4%20149.8L261.7%20154.4L258.9%20158.8L255.7%20163.0L252.0%20166.8L247.8%20170.3L243.3%20173.4L238.8%20176.3L234.7%20179.2L231.2%20182.4L228.3%20186.1L225.6%20190.1L222.8%20194.3L219.3%20198.3L214.9%20201.5L209.8%20203.7L204.1%20205.0L198.2%20205.5L192.3%20205.9L186.7%20206.4L181.2%20207.5L175.7%20209.0L170.0%20210.8L164.0%20212.4L157.8%20213.4L151.4%20213.7L145.1%20213.3L138.9%20212.3L132.8%20211.0L126.7%20209.4L120.8%20207.4L115.2%20204.8L110.3%20201.5L106.4%20197.3L103.6%20192.4L102.0%20187.1L101.1%20181.7L100.4%20176.8L99.2%20172.3L97.1%20168.4L94.2%20164.8L90.7%20161.3L87.4%20157.5L84.6%20153.4L83.0%20149.0L82.4%20144.5L82.7%20140.0L83.4%20135.5L84.1%20131.1L84.8%20126.6L85.4%20122.1L86.2%20117.5L87.5%20113.0L89.6%20108.7L92.2%20104.5L95.1%20100.4L98.0%2096.3L100.7%2092.0L103.3%2087.3L106.2%2082.5L109.6%2077.8L113.9%2073.7L119.3%2070.7L125.7%2069.1L132.7%2068.8L139.7%2069.5L146.5%2070.8L152.9%2072.0L158.8%2072.9L164.5%2073.3L170.0%2073.4L175.5%2073.5L181.0%2073.8L186.5%2074.6L191.8%2075.7L197.1%2077.0L202.4%2078.2L207.9%2079.3L213.5%2080.5L219.1%2081.9L224.5%2083.9L229.3%2086.6L233.2%2090.0L236.5%2094.0L239.2%2098.0L242.0%20102.0L245.4%20105.6L249.5%20109.0L254.4%20112.4L259.4%20116.0L264.1%20120.1L267.6%20124.7L269.5%20129.7L269.8%20134.8L268.8%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M281.9%20140.0L279.7%20145.7L277.0%20151.1L274.0%20156.3L270.7%20161.3L267.1%20166.0L263.0%20170.4L258.2%20174.4L253.1%20177.9L248.0%20181.2L243.3%20184.5L239.4%20188.1L236.1%20192.2L233.1%20196.8L229.8%20201.6L225.8%20206.0L220.9%20209.7L215.1%20212.2L208.6%20213.6L201.9%20214.3L195.3%20214.7L189.0%20215.3L182.7%20216.5L176.5%20218.2L170.0%20220.2L163.2%20222.0L156.1%20223.2L149.0%20223.5L141.8%20223.1L134.8%20222.0L127.8%20220.5L120.9%20218.6L114.2%20216.3L107.9%20213.5L102.3%20209.7L97.9%20205.0L94.8%20199.4L93.0%20193.4L92.0%20187.3L91.1%20181.7L89.7%20176.6L87.4%20172.2L84.1%20168.1L80.2%20164.1L76.3%20159.8L73.3%20155.2L71.4%20150.3L70.7%20145.1L71.1%20140.0L71.8%20134.9L72.7%20129.9L73.4%20124.8L74.1%20119.7L75.0%20114.5L76.6%20109.4L78.8%20104.5L81.8%2099.8L85.1%2095.2L88.4%2090.5L91.5%2085.6L94.5%2080.3L97.6%2074.8L101.5%2069.5L106.4%2064.9L112.6%2061.5L119.8%2059.6L127.7%2059.3L135.7%2060.1L143.4%2061.5L150.6%2062.9L157.3%2063.9L163.7%2064.4L170.0%2064.5L176.3%2064.6L182.5%2065.0L188.7%2065.9L194.7%2067.1L200.7%2068.6L206.7%2069.9L212.9%2071.2L219.3%2072.5L225.7%2074.2L231.8%2076.4L237.2%2079.5L241.7%2083.4L245.3%2087.8L248.5%2092.4L251.6%2096.9L255.4%20101.0L260.1%20104.9L265.6%20108.7L271.4%20112.8L276.6%20117.4L280.6%20122.6L282.8%20128.3L283.1%20134.1L281.9%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M295.1%20140.0L292.6%20146.3L289.5%20152.4L286.2%20158.3L282.6%20163.8L278.6%20169.1L273.9%20174.0L268.6%20178.4L262.8%20182.3L257.2%20186.0L252.0%20189.7L247.6%20193.7L243.9%20198.3L240.5%20203.5L236.8%20208.8L232.4%20213.8L226.9%20217.9L220.4%20220.7L213.1%20222.3L205.7%20223.0L198.3%20223.4L191.2%20224.2L184.2%20225.5L177.3%20227.4L170.0%20229.7L162.4%20231.7L154.5%20233.0L146.5%20233.4L138.5%20232.9L130.6%20231.6L122.8%20229.9L115.2%20227.9L107.6%20225.3L100.6%20222.1L94.3%20217.9L89.4%20212.6L86.0%20206.4L83.9%20199.6L82.8%20192.9L81.8%20186.6L80.3%20180.9L77.6%20176.0L73.9%20171.4L69.6%20166.9L65.3%20162.2L61.9%20157.0L59.8%20151.5L59.1%20145.7L59.4%20140.0L60.3%20134.3L61.2%20128.7L62.0%20123.0L62.8%20117.3L63.8%20111.5L65.6%20105.8L68.1%20100.3L71.4%2095.0L75.1%2089.9L78.8%2084.7L82.2%2079.2L85.6%2073.3L89.1%2067.2L93.5%2061.2L99.0%2056.0L105.8%2052.2L113.9%2050.1L122.7%2049.8L131.6%2050.7L140.3%2052.3L148.3%2053.9L155.8%2055.0L163.0%2055.5L170.0%2055.6L177.0%2055.7L184.0%2056.2L190.9%2057.2L197.6%2058.6L204.3%2060.1L211.1%2061.7L218.0%2063.1L225.1%2064.6L232.2%2066.4L239.0%2068.9L245.1%2072.4L250.1%2076.7L254.2%2081.7L257.7%2086.8L261.3%2091.8L265.5%2096.4L270.7%20100.8L276.9%20105.0L283.3%20109.6L289.1%20114.8L293.6%20120.6L296.0%20126.9L296.4%20133.5L295.1%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M308.3%20140.0L305.5%20147.0L302.1%20153.7L298.4%20160.2L294.4%20166.3L290.0%20172.2L284.8%20177.6L279.0%20182.4L272.6%20186.8L266.3%20190.8L260.6%20194.9L255.7%20199.4L251.6%20204.5L247.9%20210.2L243.9%20216.1L239.0%20221.6L232.9%20226.1L225.7%20229.2L217.7%20231.0L209.4%20231.8L201.3%20232.2L193.4%20233.0L185.7%20234.5L178.0%20236.6L170.0%20239.1L161.6%20241.3L152.9%20242.8L144.0%20243.2L135.2%20242.6L126.5%20241.3L117.9%20239.4L109.4%20237.1L101.1%20234.3L93.3%20230.7L86.4%20226.1L80.9%20220.2L77.1%20213.4L74.8%20205.9L73.6%20198.4L72.5%20191.5L70.8%20185.2L67.9%20179.8L63.8%20174.7L59.0%20169.8L54.3%20164.5L50.5%20158.8L48.2%20152.7L47.4%20146.3L47.8%20140.0L48.7%20133.7L49.8%20127.5L50.7%20121.2L51.5%20114.9L52.7%20108.5L54.6%20102.2L57.4%2096.1L61.0%2090.3L65.1%2084.6L69.2%2078.9L73.0%2072.8L76.7%2066.3L80.6%2059.5L85.4%2052.9L91.5%2047.2L99.1%2043.0L108.0%2040.7L117.7%2040.3L127.6%2041.3L137.1%2043.1L146.0%2044.8L154.3%2046.0L162.2%2046.6L170.0%2046.7L177.7%2046.8L185.4%2047.4L193.1%2048.4L200.5%2050.0L207.9%2051.7L215.4%2053.5L223.0%2055.0L230.9%2056.7L238.8%2058.7L246.3%2061.4L253.0%2065.2L258.5%2070.1L263.0%2075.5L266.9%2081.3L270.9%2086.8L275.5%2091.9L281.3%2096.6L288.1%20101.4L295.2%20106.4L301.7%20112.1L306.6%20118.5L309.3%20125.5L309.7%20132.8L308.3%20140.0Z%22%2F%3E%3Cpath%20d%3D%22M321.4%20140.0L318.4%20147.7L314.7%20155.1L310.7%20162.1L306.3%20168.9L301.4%20175.2L295.8%20181.2L289.3%20186.5L282.4%20191.3L275.5%20195.7L269.2%20200.1L263.9%20205.0L259.4%20210.6L255.3%20216.9L250.9%20223.3L245.5%20229.3L238.9%20234.2L231.0%20237.7L222.2%20239.6L213.2%20240.5L204.3%20241.0L195.7%20241.9L187.2%20243.5L178.8%20245.8L170.0%20248.5L160.8%20250.9L151.2%20252.6L141.5%20253.0L131.9%20252.4L122.3%20250.9L112.9%20248.9L103.6%20246.4L94.5%20243.3L85.9%20239.4L78.4%20234.3L72.4%20227.9L68.3%20220.4L65.8%20212.2L64.4%20204.0L63.2%20196.4L61.4%20189.5L58.2%20183.6L53.7%20178.1L48.4%20172.6L43.3%20166.8L39.1%20160.6L36.6%20153.9L35.7%20147.0L36.1%20140.0L37.2%20133.1L38.3%20126.3L39.3%20119.5L40.2%20112.5L41.5%20105.5L43.6%2098.6L46.7%2092.0L50.6%2085.6L55.1%2079.3L59.6%2073.0L63.8%2066.4L67.8%2059.3L72.1%2051.8L77.3%2044.6L84.0%2038.3L92.3%2033.7L102.1%2031.2L112.7%2030.8L123.6%2031.9L134.0%2033.8L143.7%2035.7L152.8%2037.1L161.5%2037.7L170.0%2037.8L178.5%2038.0L186.9%2038.5L195.3%2039.7L203.4%2041.4L211.5%2043.3L219.7%2045.2L228.1%2047.0L236.7%2048.7L245.3%2050.9L253.6%2054.0L260.9%2058.1L267.0%2063.4L271.9%2069.4L276.1%2075.7L280.5%2081.7L285.6%2087.3L291.9%2092.5L299.4%2097.7L307.1%20103.2L314.2%20109.5L319.6%20116.5L322.6%20124.1L323.0%20132.1L321.4%20140.0Z%22%2F%3E%3C%2Fsvg%3E")}
+</style>
+</head>
+<body>
+<header id="bar"><div class="rail">
+<div class="brand"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#115749" stroke="#ac7d3d" stroke-width="2"/><circle cx="24" cy="24" r="17" stroke="#fff9de" stroke-dasharray="1 3.45" stroke-width="2.7" fill="none"/><path d="M24 24 11 36 20 20 36 11Z" fill="#fffef3"/><path d="m11 36 13-12 12-13-8 17Z" fill="#ffc65d"/><circle r="3" cx="24" cy="24" fill="#0c564c" stroke="#fff"/></svg>ИнфоХаб</div>
+<span class="kbar">Карта разработки</span>
+<div class="meter" aria-hidden="true"><i id="progress"></i><b id="milestones"></b></div>
+<div class="position"><span id="region">Старт</span><strong id="counter">00 / 35</strong></div>
+</div></header>
+<main id="map"><section class="station intro" id="start" data-label="Старт" data-i="0" data-region="0" style="--paper:#f5f2df;--next:#f3efdb">
+<div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="rings r3"></div><div class="hill h0"></div></div>
+<div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+<div class="opening"><div class="chapter"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3m1 1q4-3 8-1t7-1v11q-3 3-7 1t-8 0Z"/></svg> Для разработчиков <i></i> Россия · 15.12.2026</div>
+<h1>ИнфоХаб<span>Дорога к запуску</span></h1>
+<p class="introtext">Школа просит ИИ для анализа оценок. Команде предстоит довести первый модуль до второй продажи и решить, стоит ли строить платформу.</p>
+<div class="mission"><span aria-hidden="true" class="piece shield "></span><p><b>Довезите щит 152-ФЗ до финиша.</b> На каждой развилке проверяйте, кто увидит данные и что может пойти не так.</p></div>
+<div class="key"><span><i></i>Основной путь</span><span><i></i>С условием</span><span><i></i>Опасность</span></div></div>
+<div class="starting"><span aria-hidden="true" class="piece workshop "></span><span class="sign"><i></i>Мастерская</span></div>
+<div class="ravine"><span aria-hidden="true" class="piece cliff "></span><span class="sign"><i></i>Обрыв</span></div>
+<div class="nextland"><span aria-hidden="true" class="piece campus "></span></div>
+<div class="heroWood hw1"><span aria-hidden="true" class="piece pines "></span></div><div class="heroWood hw2"><span aria-hidden="true" class="piece pines "></span></div><div class="heroWood hw3"><span aria-hidden="true" class="piece pines "></span></div>
+<div class="scroll"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v19M5 14l7 7 7-7"/></svg></span>Листайте вниз <i></i> 35 остановок</div>
+</div></section><section class="station fork  first" data-i="1" data-region="0" data-label="Задача и данные" id="request" style="--paper:#f3efdb;--next:#f3efdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h1"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">01</span>Задача и данные<i></i><span>Развилка</span></div><h2>«Сделайте нам ИИ для оценок»</h2><p class="situation">Директор хочет видеть, кому нужны консультации. У команды есть две недели. Какая часть задачи до сих пор выполняется вручную?</p><div class="refs"><a href="https://shkolamoskva.ru/news/trend-na-personalizacziyu-kakie-novye-servisy-i-funkczii-poyavilis-v-moskovskoj-elektronnoj-shkole/" rel="noopener noreferrer" target="_blank">Функции МЭШ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg></a><a href="https://www.csedu.ru/moko/" rel="noopener noreferrer" target="_blank">МОКО<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg></a></div></div><figure class="diorama"><span aria-hidden="true" class="piece campus landmark"></span><figcaption><span class="sign"><i></i>Место действия</span></figcaption></figure><article class="option weak"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Слабый путь</div><h3>Повторить готовый отчёт</h3><p>Ещё один график оценок легко заменить штатным отчётом или таблицей. Покупатель не видит, за что продлевать лицензию.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Найти ручной шаг</h3><p>Администратор сводит заявки на консультации со свободными местами. Одинаковые группы попадают в две таблицы. Начнём со сверки.</p></article><div aria-hidden="true" class="endpoint weak"></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>На выходе нужен список расхождений и подтверждённый баланс мест.</p></div>
+ </div></section><section class="station fork reverse " data-i="2" data-region="0" data-label="Задача и данные" id="sample" style="--paper:#f3efdb;--next:#f3efdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h2"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">02</span>Задача и данные<i></i><span>Развилка</span></div><h2>Нам прислали живую выгрузку</h2><p class="situation">В файле фамилии, оценки и комментарии. Для первой версии достаточно знать, как выглядят две таблицы и какой результат нужен.</p><div class="refs"><button class="law" data-note="purpose" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 3, 5 и 6</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece workshop landmark"></span><figcaption><span class="sign"><i></i>Тестовый стенд</span></figcaption></figure><article class="option danger"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Опасный путь</div><h3>Положить файл в задачу</h3><p>Копии окажутся в трекере, резервных копиях и у подрядчиков. Цель обработки, доступ и сроки для каждого получателя придётся обосновать.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Собрать вымышленный пример</h3><p>Просим описать поля и контрольный ответ. Придумываем три группы и два набора заявок. В репозитории храним только искусственные строки.</p></article><div aria-hidden="true" class="endpoint danger"><span aria-hidden="true" class="piece alarm "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Первый тест можно выполнить без доступа к сведениям об учащихся.</p></div>
+ </div></section><section class="station fork  " data-i="3" data-region="0" data-label="Задача и данные" id="mask" style="--paper:#f3efdb;--next:#f3efdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h0"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">03</span>Задача и данные<i></i><span>Развилка</span></div><h2>«Имя убрали. Теперь можно?»</h2><p class="situation">Вместо фамилии стоит А-17. Но по названию группы, редкому предмету и дате сотрудник всё ещё узнаёт человека.</p><div class="refs"><button class="law" data-note="anonym" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 3 и приказ № 140</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece shield landmark"></span><figcaption><span class="sign"><i></i>152-ФЗ рядом</span></figcaption></figure><article class="option cliff"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Обрыв</div><h3>Назвать замену имени обезличиванием</h3><p>Связь восстанавливается по справочнику или сочетанию полей. Публикация такой строки в примере SDK создаёт риск раскрытия.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Убрать лишнюю точность</h3><p>Для задачи о местах достаточно размера группы и окна времени. Формат для авторов строим заново. Реальные записи обрабатываем только по согласованным правилам.</p></article><div aria-hidden="true" class="endpoint cliff"><span aria-hidden="true" class="piece cliff "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Состав полей проверяем заново при каждом изменении модуля.</p></div>
+ </div></section><section class="station stop reverse " data-i="4" data-region="0" data-label="Задача и данные" id="roles" style="--paper:#f3efdb;--next:#f3efdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h1"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece scales landmark"></span><figcaption><span class="sign"><i></i>Кто видит записи</span></figcaption></figure><div class="largeStat">3 роли</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">04</span>Задача и данные<i></i><span>Привал</span></div><h2>Чьи данные и чья ответственность?</h2><p class="situation">Один разработчик поставляет программу, другой видит записи через поддержку. Их обязанности зависят от того, что они фактически делают.</p><div class="refs"><button class="law" data-note="roles" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 3 и 6</span></button></div></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Учреждение</strong> Определяет цели, состав записей и доступ. Для своих процессов оно обычно выступает оператором.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>Автор приложения</strong> Поставляет алгоритм без доступа к записям. Сама поставка не делает его оператором данных заказчика.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>ИнфоХаб и поддержка</strong> Доступ по поручению оформляют отдельно. Для собственных целей, например аналитики аккаунтов, у платформы может возникнуть самостоятельная роль оператора.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>До пилота подписываем схему потоков. Для каждой операции указываем цель, получателя и срок удаления.</p></div></div>
+ </div></section><section class="station fork  " data-i="5" data-region="0" data-label="Задача и данные" id="notice" style="--paper:#f3efdb;--next:#e1efdf">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h2"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">05</span>Задача и данные<i></i><span>Развилка</span></div><h2>Первый запуск с реальными данными</h2><p class="situation">Пилот одобрен руководителем. Прежде чем подключить реальные записи, оператору нужно сверить основания и сведения, поданные в Роскомнадзор.</p><div class="refs"><button class="law" data-note="notice" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 6, 9 и 22</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece gate landmark"></span><figcaption><span class="sign"><i></i>До первого импорта</span></figcaption></figure><article class="option danger"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Опасный путь</div><h3>Попросить одну галочку на всё</h3><p>Общее согласие не исправляет лишний сбор и не заменяет уведомление. Если согласие необходимо, проверяют его форму и полномочия представителя.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Разобрать каждую цель</h3><p>Проверяем основание, уведомление до начала обработки и применимые исключения. Уточняем сроки хранения и круг сотрудников. Пока вопрос открыт, работаем на тестовых данных.</p></article><div aria-hidden="true" class="endpoint danger"><span aria-hidden="true" class="piece alarm "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Разрешение на пилот отдельно фиксирует, к каким данным подключается программа.</p></div>
+ </div></section><section class="station fork  first" data-i="6" data-region="1" data-label="Граница МЭШ" id="mesh" style="--paper:#e1efdf;--next:#e1efdf">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h0"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">06</span>Граница МЭШ<i></i><span>Развилка</span></div><h2>Развилка у МЭШ</h2><p class="situation">В Москве уже есть электронный журнал, отчёты, чат-бот и «Собери урок». За границами Москвы и в вузах встречаются другие платформы, 1С и собственные системы.</p><div class="refs"><a href="https://shkolamoskva.ru/news/trend-na-personalizacziyu-kakie-novye-servisy-i-funkczii-poyavilis-v-moskovskoj-elektronnoj-shkole/" rel="noopener noreferrer" target="_blank">МЭШ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg></a><a href="https://solutions.1c.ru/catalog/university-prof/comparison" rel="noopener noreferrer" target="_blank">1С для вузов<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg></a><a href="https://www.mos.ru/altmosmvc/static/mesh/files/teachers_instruction.pdf#page=47" rel="noopener noreferrer" target="_blank">Отчёты журнала<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg></a></div></div><figure class="diorama"><span aria-hidden="true" class="piece city landmark"></span><figcaption><span class="sign"><i></i>Два пути к результату</span></figcaption></figure><article class="option detour"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-6Q12 10 4 6m0 6V5h7m1 11q0-6 8-10m0 6V5h-7"/></svg>При условии</div><h3>Через МЭШ</h3><p>Если нужны сведения журнала, уточняем доступ и регламент обмена у владельца системы. Этот путь даёт более глубокую интеграцию и зависит от согласования.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Вне МЭШ</h3><p>Начинаем со своих разрешённых заявок и расписания помещений. Их достаточно, чтобы найти дубли и нехватку мест. Доступ к журналу для этого шага не нужен.</p></article><div aria-hidden="true" class="endpoint detour"></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Сверка работает независимо. Подключение к конкретной системе можно выпустить отдельным адаптером.</p></div>
+ </div></section><section class="station fork reverse " data-i="7" data-region="1" data-label="Граница МЭШ" id="mesh-access" style="--paper:#e1efdf;--next:#e1efdf">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h1"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">07</span>Граница МЭШ<i></i><span>Развилка</span></div><h2>Если всё-таки нужен журнал</h2><p class="situation">Владелец процесса хочет загружать данные из МЭШ автоматически. Сотрудник предлагает отдать разработчику свой логин.</p><div class="refs"><button class="law" data-note="mos" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>Москва · № 447-ПП, п. 18</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece gate landmark"></span><figcaption><span class="sign"><i></i>Условие интеграции</span></figcaption></figure><article class="option dead"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Тупик</div><h3>Войти под чужой учётной записью</h3><p>Личный доступ сотрудника не даёт прав стороннему приложению. Изменение интерфейса или отзыв доступа останавливает всю интеграцию.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Согласовать канал обмена</h3><p>Уточняем полномочия и доступный интерфейс. Для организаций из п. 18 положения о КИС ГУСОЭВ нужны техническая возможность и соглашение с ДИТ Москвы.</p></article><div aria-hidden="true" class="endpoint dead"><span aria-hidden="true" class="piece sign "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Если канал не согласован, отключаем адаптер и продолжаем с самостоятельным модулем.</p></div>
+ </div></section><section class="station fork  " data-i="8" data-region="1" data-label="Граница МЭШ" id="export" style="--paper:#e1efdf;--next:#e1efdf">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h2"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">08</span>Граница МЭШ<i></i><span>Развилка</span></div><h2>«Тогда просто выгрузим Excel»</h2><p class="situation">Исходная система государственная. Документ можно скачать, но его хотят загрузить в ещё одну информационную систему.</p><div class="refs"><button class="law" data-note="gis" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>149-ФЗ · ст. 14, ч. 8.1</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece vault landmark"></span><figcaption><span class="sign"><i></i>Проверка приёмника</span></figcaption></figure><article class="option danger"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Опасный путь</div><h3>Перенести файл на любой сервер</h3><p>При передаче из ГИС нужно проверить защищённость принимающей системы. Формат XLSX и ручная загрузка эту обязанность не снимают.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Проверить приёмную сторону</h3><p>Владелец подтверждает право на передачу, разрешённые поля и способ импорта. Служба ИБ проверяет применимые требования к системе, доступ и хранение.</p></article><div aria-hidden="true" class="endpoint danger"><span aria-hidden="true" class="piece alarm "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Нет подтверждения — не загружаем выгрузку. Пример для разработки остаётся искусственным.</p></div>
+ </div></section><section class="station fork reverse " data-i="9" data-region="1" data-label="Граница МЭШ" id="education" style="--paper:#e1efdf;--next:#e1efdf">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h0"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">09</span>Граница МЭШ<i></i><span>Развилка</span></div><h2>Когда продукт становится учебной средой</h2><p class="situation">Клиент предлагает перенести в ИнфоХаб дистанционные занятия и работу с данными обучающихся. Меняется назначение продукта.</p><div class="refs"><button class="law" data-note="education" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>273-ФЗ · ст. 16, ч. 3.1</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece campus landmark"></span><figcaption><span class="sign"><i></i>Граница продукта</span></figcaption></figure><article class="option dead"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Тупик</div><h3>Заменить обязательные сервисы</h3><p>Для основных общеобразовательных программ и СПО при электронном обучении или ДОТ с такими данными закон предписывает использовать ГИС и многофункциональный сервис обмена информацией.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Оставить свою функцию</h3><p>В пилоте остаются расписание ресурсов и согласование заявок. Для высшего образования отдельно проверяем программу и требования вуза.</p></article><div aria-hidden="true" class="endpoint dead"><span aria-hidden="true" class="piece sign "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Проверку проводим по каждой программе. В одном вузе могут одновременно идти высшее образование и СПО.</p></div>
+ </div></section><section class="station stop  " data-i="10" data-region="1" data-label="Граница МЭШ" id="niche" style="--paper:#e1efdf;--next:#e5eff0">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h1"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece workshop landmark"></span><figcaption><span class="sign"><i></i>Гипотезы для пилота</span></figcaption></figure><div class="largeStat">656 → 570</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">10</span>Граница МЭШ<i></i><span>Привал</span></div><h2>Где стоит конкурировать</h2><p class="situation">В опубликованном опыте школы № 1474 описана своя система поверх данных МЭШ и контроля доступа. В календарь внесли 656 мероприятий, согласовали 570. Это один пример спроса на доработку.</p><div class="refs"><button class="law" data-note="case" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>273-ФЗ · ст. 47 и приказ № 779</span></button><a href="https://corp-univer.ru/rshbo-mon-uch-i-vosp-rab-1474/" rel="noopener noreferrer" target="_blank">Опыт школы № 1474<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg></a></div></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Школа</strong> Провести мероприятие от заявки до согласования в нескольких зданиях. Не требовать у педагога ещё один ручной отчёт.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>Колледж и вуз</strong> Сопоставить предложения мест практики, заявки кафедр и подтверждения от партнёров.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Разработчик</strong> Повторить задачу в штатной системе, таблице и своём модуле. Замерить время до принятого результата и стоимость смены формата.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Публичный кейс не доказывает готовность платить. Если штатный процесс удобнее, выбираем другую задачу.</p></div></div>
+ </div></section><section class="station fork  first" data-i="11" data-region="2" data-label="Архитектура" id="cloud" style="--paper:#e5eff0;--next:#e5eff0">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h2"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">11</span>Архитектура<i></i><span>Развилка</span></div><h2>Что увидит облачная модель?</h2><p class="situation">В исходной схеме ИИ получает запрос, названия колонок и примеры строк. В названии листа уже может стоять фамилия.</p><div class="refs"><button class="law" data-note="foreign" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>149-ФЗ · ст. 13, ч. 2.4</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece cloud landmark"></span><figcaption><span class="sign"><i></i>Исходная схема</span></figcaption></figure><article class="option cliff"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Обрыв</div><h3>Отправить запрос как есть</h3><p>Данные могут попасть в текст, журналы и диагностику. Для ряда публичных операторов иностранный интернет-сервис ограничен даже при вымышленных строках.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Отделить настройку от расчёта</h3><p>В первой версии обходимся без модели. При допустимом варианте ИИ предлагает правила по фиксированному словарю. Рабочие строки остаются у заказчика.</p></article><div aria-hidden="true" class="endpoint cliff"><span aria-hidden="true" class="piece cliff "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Сервер-посредник и фильтр сами по себе не решают вопрос о допустимости внешнего сервиса.</p></div>
+ </div></section><section class="station fork reverse " data-i="12" data-region="2" data-label="Архитектура" id="hosting" style="--paper:#e5eff0;--next:#e5eff0">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h0"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">12</span>Архитектура<i></i><span>Развилка</span></div><h2>Сервер в России. Что с остальными копиями?</h2><p class="situation">Форма регистрации, облачный журнал ошибок и резервное хранилище могут находиться у разных поставщиков.</p><div class="refs"><button class="law" data-note="hosting" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>149-ФЗ · ст. 13 и 152-ФЗ · ст. 12, 18</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece vault landmark"></span><figcaption><span class="sign"><i></i>Карта потоков</span></figcaption></figure><article class="option danger"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Опасный путь</div><h3>Проверить только основную базу</h3><p>Диагностика отправляет адрес почты и фрагмент запроса за границу. Локализация при сборе и трансграничная передача требуют раздельной проверки.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Нарисовать все соединения</h3><p>Указываем для каждого получателя поля, страну и назначение. Удаляем внешнюю телеметрию по умолчанию. Проверяем требования к хостингу и уведомлениям.</p></article><div aria-hidden="true" class="endpoint danger"><span aria-hidden="true" class="piece alarm "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Перед испытанием заказчик получает список сетевых соединений и проверяет его при запуске.</p></div>
+ </div></section><section class="station fork  " data-i="13" data-region="2" data-label="Архитектура" id="code" style="--paper:#e5eff0;--next:#e5eff0">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h1"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">13</span>Архитектура<i></i><span>Развилка</span></div><h2>ИИ вернул исполняемый код</h2><p class="situation">Код из облака получит доступ к файлу на компьютере сотрудника. Даже удачный тест на одном примере не гарантирует корректности следующего расчёта.</p><div class="refs"><button class="law" data-note="secure" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 19 и 149-ФЗ · ст. 16</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece toolkit landmark"></span><figcaption><span class="sign"><i></i>Граница исполнения</span></figcaption></figure><article class="option cliff"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Обрыв</div><h3>Исполнить ответ модели</h3><p>В коде может оказаться лишняя операция чтения, записи или передачи. Антивирус и просмотр одного ответа не дают гарантии.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Разрешить небольшой набор операций</h3><p>Модель может предложить только схему действий. Ядро проверяет поля, типы и права. Разрешены сверка, сумма и отчёт. Произвольные команды исключены.</p></article><div aria-hidden="true" class="endpoint cliff"><span aria-hidden="true" class="piece cliff "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Утверждённая версия повторяет расчёт без повторного вызова ИИ.</p></div>
+ </div></section><section class="station stop  " data-i="14" data-region="2" data-label="Архитектура" id="architecture" style="--paper:#e5eff0;--next:#e5eff0">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h2"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece parcel landmark"></span><figcaption><span class="sign"><i></i>Состав поставки</span></figcaption></figure><div class="largeStat">01 → 02 → 03</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">14</span>Архитектура<i></i><span>Привал</span></div><h2>Как устроен один запуск</h2><p class="situation">На стенде у автора есть искусственные примеры. У заказчика остаются файлы, сопоставление колонок и права доступа.</p><div class="refs"><button class="law" data-note="flow" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 5, 18.1 и 19</span></button></div></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>1. Сборка</strong> Автор передаёт версию правил, требуемые поля и эталонный ответ. К пакету прилагаются тесты и перечень разрешений.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>2. Приёмка</strong> Платформа проверяет совместимость. Администратор заказчика подтверждает версию, источник и допустимые роли.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>3. Исполнение</strong> Локальное ядро выполняет проверенные действия. Сотрудник видит расхождения и утверждает итог. В журнале остаётся запись об операции без лишнего содержимого.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>В другую организацию переносим правила и тесты. Подключение к её источникам проходит свою приёмку.</p></div></div>
+ </div></section><section class="station fork reverse " data-i="15" data-region="2" data-label="Архитектура" id="local-ai" style="--paper:#e5eff0;--next:#e5eff0">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h0"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">15</span>Архитектура<i></i><span>Развилка</span></div><h2>Модель теперь стоит у заказчика</h2><p class="situation">Появилось предложение включить локальную модель в систему государственного учреждения. Внутреннее размещение закрывает только часть вопросов.</p><div class="refs"><button class="law" data-note="fstek" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>ФСТЭК · приказ № 117, пп. 60–61</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece cloud landmark"></span><figcaption><span class="sign"><i></i>Контроль ИИ</span></figcaption></figure><article class="option dead"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Тупик</div><h3>Считать вопрос защиты закрытым</h3><p>Для систем в сфере приказа ФСТЭК № 117 есть требования к ИИ, включая доверенные компоненты, тематики, форматы и контроль недостоверных ответов.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Проверить границы системы</h3><p>Вместе с ИБ определяем применимость приказа и условия включения компонента. До подтверждения используем проверенный набор правил без ИИ.</p></article><div aria-hidden="true" class="endpoint dead"><span aria-hidden="true" class="piece sign "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Сведения ограниченного доступа из таких систем не передаём разработчику модели, включая обратную связь.</p></div>
+ </div></section><section class="station fork  " data-i="16" data-region="2" data-label="Архитектура" id="accept" style="--paper:#e5eff0;--next:#f5efdd">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h1"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">16</span>Архитектура<i></i><span>Развилка</span></div><h2>Служба ИБ просит доказательства</h2><p class="situation">У заказчика уже есть защищённая система. Новое подключение меняет состав компонентов, роли и состав передаваемой информации.</p><div class="refs"><button class="law" data-note="attest" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>ФСТЭК · приказ № 117, п. 65</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece gate landmark"></span><figcaption><span class="sign"><i></i>Контрольная точка</span></figcaption></figure><article class="option weak"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Слабый путь</div><h3>Показать только сертификат поставщика</h3><p>Документ на отдельный продукт не закрывает оценку изменённой системы. Готовая программа зависает перед вводом в эксплуатацию.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Согласовать приёмку заранее</h3><p>Фиксируем границы, доступы, версии, резервные копии и возврат. Для ГИС проверяем обязательную аттестацию до обработки. Для иных систем определяем свой режим.</p></article><div aria-hidden="true" class="endpoint weak"></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Получаем решение о допуске к выбранному процессу. При изменении интеграций проверяем его заново.</p></div>
+ </div></section><section class="station fork  first" data-i="17" data-region="3" data-label="Проверка результата" id="test" style="--paper:#f5efdd;--next:#f5efdd">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h2"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">17</span>Проверка результата<i></i><span>Развилка</span></div><h2>Откуда взялись лишние 18 мест?</h2><p class="situation">На консультации есть 60 мест. В первой таблице три заявки на 18, 24 и 14 мест. Во второй снова встречается первая заявка на 18.</p><div class="refs"><button class="law" data-note="test" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 5, точность данных</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece counter landmark"></span><figcaption><span class="sign"><i></i>Вымышленный пример</span></figcaption></figure><article class="option weak"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Слабый путь</div><h3>Сложить всё подряд</h3><p>Получаем 74 заявки на места и дефицит 14 мест. Если просто убрать строки с одинаковыми числами, можно потерять другую группу.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Подтвердить совпадение</h3><p>Сравниваем номер заявки, группу и дату. Сотрудник подтверждает дубль. Остаётся 18 + 24 + 14 = 56 участников и 4 свободных места.</p></article><div aria-hidden="true" class="endpoint weak"></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Тест принят, когда к каждой исключённой строке есть объяснение и действие можно отменить.</p></div>
+ </div></section><section class="station fork reverse " data-i="18" data-region="3" data-label="Проверка результата" id="metric" style="--paper:#f5efdd;--next:#f5efdd">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h0"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">18</span>Проверка результата<i></i><span>Развилка</span></div><h2>Второй заказчик считает парами</h2><p class="situation">Школа заняла 20 из 40 уроков по 45 минут. Колледж — 90 из 100 пар по 90 минут. У вуза занято 480 из 2 400 минут.</p></div><figure class="diorama"><span aria-hidden="true" class="piece campus landmark"></span><figcaption><span class="sign"><i></i>Проверка формулы</span></figcaption></figure><article class="option weak"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Слабый путь</div><h3>Взять среднее трёх процентов</h3><p>Среднее 50 %, 90 % и 20 % равно 53,3 %. Это средняя загрузка площадки. Считать её долей занятого времени во всей сети ошибочно.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Согласовать единицы</h3><p>В общей сложности занято 9 480 минут из 13 200. Загрузка по времени равна 71,8 %. Свободно 62 часа. Версию формулы сохраняем с отчётом.</p></article><div aria-hidden="true" class="endpoint weak"></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>В интерфейсе показываем единицы и знаменатель. При неизвестном формате останавливаем расчёт.</p></div>
+ </div></section><section class="station fork  " data-i="19" data-region="3" data-label="Проверка результата" id="decision" style="--paper:#f5efdd;--next:#f5efdd">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h1"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">19</span>Проверка результата<i></i><span>Развилка</span></div><h2>Последнее место. Кто его получит?</h2><p class="situation">Заказчик хочет автоматически отклонять заявки по оценкам и посещаемости. Такое решение может затронуть права человека.</p><div class="refs"><button class="law" data-note="decision" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 16</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece scales landmark"></span><figcaption><span class="sign"><i></i>Решение человека</span></figcaption></figure><article class="option danger"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Опасный путь</div><h3>Поручить окончательный отказ модели</h3><p>Для значимых решений только на основе автоматизированной обработки персональных данных действует запрет с предусмотренными законом исключениями.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Оставить решение ответственному</h3><p>Показываем факт нехватки мест и основания приоритета. Сотрудник разбирает спорные случаи, может изменить предложение и объяснить принятое решение.</p></article><div aria-hidden="true" class="endpoint danger"><span aria-hidden="true" class="piece alarm "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>В пилоте алгоритм сверяет вместимость. Решения по конкретному человеку остаются за уполномоченным сотрудником.</p></div>
+ </div></section><section class="station fork reverse " data-i="20" data-region="3" data-label="Проверка результата" id="sensitive" style="--paper:#f5efdd;--next:#f7e4d7">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h2"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">20</span>Проверка результата<i></i><span>Развилка</span></div><h2>В заявке появилось поле «Причина»</h2><p class="situation">В свободном тексте могут оказаться диагнозы. А автору модуля для подсчёта занятых мест нужен только размер группы.</p><div class="refs"><button class="law" data-note="special" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 10 и 11</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece shield landmark"></span><figcaption><span class="sign"><i></i>Минимум данных</span></figcaption></figure><article class="option cliff"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Обрыв</div><h3>Оставить лишнее поле «на будущее»</h3><p>Сведения о здоровье относятся к специальным категориям. Для их обработки нужны отдельные условия. Риск не пропадает при небольшом числе строк.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Принимать только нужные колонки</h3><p>Ядро не импортирует примечание в рабочую таблицу. Пользователю видно, какие поля исключены. Диагностика содержит код ошибки без исходной строки.</p></article><div aria-hidden="true" class="endpoint cliff"><span aria-hidden="true" class="piece cliff "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Добавляем тест с вымышленным лишним полем. Оно не должно попасть ни в отчёт, ни в журнал.</p></div>
+ </div></section><section class="station fork  first" data-i="21" data-region="4" data-label="Аварийный участок" id="support" style="--paper:#f7e4d7;--next:#f7e4d7">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h0"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">21</span>Аварийный участок<i></i><span>Развилка</span></div><h2>Поддержка просит «скинуть весь файл»</h2><p class="situation">После обновления загрузка не проходит. Пользователь открывает обращение у разработчика и собирается приложить журнал.</p><div class="refs"><button class="law" data-note="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 6, ч. 3–6</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece workshop landmark"></span><figcaption><span class="sign"><i></i>Режим поддержки</span></figcaption></figure><article class="option danger"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Опасный путь</div><h3>Отправить исходник в общий чат</h3><p>У копии появляются новые получатели. Служба поддержки может увидеть записи, которых у неё не было права получать.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Описать ошибку без записей</h3><p>Передаём номер версии, код сбоя и искусственный пример. Если нужен доступ к реальным данным, определяем основание, поручение, круг лиц и срок.</p></article><div aria-hidden="true" class="endpoint danger"><span aria-hidden="true" class="piece alarm "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Закладываем в продукт безопасный способ воспроизвести ошибку ещё до первого обращения.</p></div>
+ </div></section><section class="station stop  " data-i="22" data-region="4" data-label="Аварийный участок" id="incident" style="--paper:#f7e4d7;--next:#f7e4d7">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h1"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece alarm landmark"></span><figcaption><span class="sign"><i></i>24 ч / 72 ч</span></figcaption></figure><div class="largeStat">24 ч / 72 ч</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">22</span>Аварийный участок<i></i><span>Учебная авария</span></div><h2>А если ссылка уже открылась?</h2><p class="situation">Учебная авария. Посторонний получил доступ к отчёту. Оператор установил факт передачи или доступа, повлекший нарушение прав субъектов персональных данных.</p><div class="refs"><button class="law" data-note="incident" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 21, ч. 3.1</span></button></div></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Сразу</strong> Закрываем ссылку, фиксируем время выявления и сохраняем доказательства с ограниченным доступом. Подрядчик срочно сообщает оператору.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>До 24 часов</strong> Оператор сообщает Роскомнадзору об инциденте, предполагаемых причинах, возможном вреде, принятых мерах и контактном лице.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>До 72 часов</strong> Оператор направляет результаты расследования и при наличии сведения о лицах, действия которых стали причиной инцидента.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Оба срока идут от выявления инцидента. Отсчёт 72 часов не начинается заново после первого сообщения.</p></div></div>
+ </div></section><section class="station stop  " data-i="23" data-region="4" data-label="Аварийный участок" id="fines" style="--paper:#f7e4d7;--next:#f7e4d7">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h2"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece cliff landmark"></span><figcaption><span class="sign"><i></i>КоАП РФ · 13.11</span></figcaption></figure><div class="largeStat">2 000 человек</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">23</span>Аварийный участок<i></i><span>Привал</span></div><h2>Цена одной открытой ссылки</h2><p class="situation">Пример для обычных данных 2 000 человек. Если установлены условия ч. 12 ст. 13.11 КоАП РФ, важно определить, кто именно является оператором и кому адресована санкция.</p><div class="refs"><button class="law" data-note="fines" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>КоАП РФ · ст. 13.11 и примечания</span></button></div></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>3–5 млн ₽</strong> Для компании-оператора, подпадающей под определение юридического лица в примечании 3. Например, для коммерческой платформы при её собственном нарушении.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>200–400 тыс. ₽</strong> Для виновного должностного лица НКО, государственного или муниципального органа по примечанию 2. Отдельно проверяем статус учреждения и обязанности лица.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Отдельный риск</strong> За пропуск обязательного уведомления об инциденте по ч. 11 шкалы составляют 1–3 млн ₽ и 400–800 тыс. ₽ соответственно.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Суммы нельзя автоматически складывать или переносить на автора кода. Роль, вина и состав устанавливаются по обстоятельствам.</p></div></div>
+ </div></section><section class="station fork reverse " data-i="24" data-region="4" data-label="Аварийный участок" id="recall" style="--paper:#f7e4d7;--next:#e8ecdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h0"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">24</span>Аварийный участок<i></i><span>Развилка</span></div><h2>Один дефект разошёлся по всей сети</h2><p class="situation">Автор выпустил обновление отчёта. На одной установке обнаружилось, что роль «наблюдатель» теперь видит исходные строки.</p><div class="refs"><button class="law" data-note="repeat" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>КоАП РФ · ст. 13.11, ч. 15 и 18</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece alarm landmark"></span><figcaption><span class="sign"><i></i>Отзыв версии</span></figcaption></figure><article class="option cliff"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Обрыв</div><h3>Ограничиться исправлением у первого клиента</h3><p>Остальные версии продолжают раскрывать данные. В установленных законом случаях повторное нарушение может привести к оборотному штрафу.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Приостановить выпуск</h3><p>Определяем затронутые версии, предупреждаем операторов и отзываем пакет. Проверяем инциденты по каждой установке, восстанавливаем права и тестируем откат.</p></article><div aria-hidden="true" class="endpoint cliff"><span aria-hidden="true" class="piece cliff "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Новый выпуск идёт сначала на стенд, затем на ограниченную группу установок. Проверка чужой роли обязательна для нашей команды.</p></div>
+ </div></section><section class="station fork  first" data-i="25" data-region="5" data-label="От кода к продукту" id="rights" style="--paper:#e8ecdb;--next:#e8ecdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h1"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">25</span>От кода к продукту<i></i><span>Развилка</span></div><h2>Можно ли продать модуль второй раз?</h2><p class="situation">Первая школа оплатила разработку. Программист хочет разместить результат в каталоге и лицензировать его вузу.</p><div class="refs"><button class="law" data-note="rights" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>ГК РФ · ст. 1235, 1295 и 1296</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece scales landmark"></span><figcaption><span class="sign"><i></i>Лицензия на модуль</span></figcaption></figure><article class="option dead"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Тупик</div><h3>Считать код своим по факту написания</h3><p>Исключительное право может принадлежать работодателю или заказчику. Имеют значение предмет договора, условия и то, кто был исполнителем.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Разделить ядро и заказную часть</h3><p>Указываем правообладателей, границы адаптации, права повторного использования и лицензии зависимостей. Отдельно проверяем права на шаблоны и иллюстрации.</p></article><div aria-hidden="true" class="endpoint dead"><span aria-hidden="true" class="piece sign "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>До публикации у автора есть документальное право распространять именно этот пакет.</p></div>
+ </div></section><section class="station fork reverse " data-i="26" data-region="5" data-label="От кода к продукту" id="purchase" style="--paper:#e8ecdb;--next:#e8ecdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h2"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">26</span>От кода к продукту<i></i><span>Развилка</span></div><h2>Пилот нравится. Контракт не подписывают</h2><p class="situation">Покупатель относится к публичному сектору. Вместе с программой в поставку входят подключение, обновления и техническая поддержка.</p><div class="refs"><button class="law" data-note="buy" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>ПП РФ № 1875 · позиция 146</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece gate landmark"></span><figcaption><span class="sign"><i></i>Согласование поставки</span></figcaption></figure><article class="option dead"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-4h10l4 4v10l-4 4H7l-4-4ZM7 12h10"/></svg>Тупик</div><h3>Начать внедрение до проверки закупки</h3><p>Если не определены предмет, применимый режим и подтверждения происхождения ПО, команда может месяцами дорабатывать бесплатный пилот.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Обсудить закупку до разработки</h3><p>Вместе с заказчиком выясняем режим 44-ФЗ или 223-ФЗ, проверяем постановление № 1875, позицию 146, исключения и необходимые подтверждения.</p></article><div aria-hidden="true" class="endpoint dead"><span aria-hidden="true" class="piece sign "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Фиксируем объём, бюджет, срок и критерии приёмки. Один успешный показ не гарантирует закупку.</p></div>
+ </div></section><section class="station fork  " data-i="27" data-region="5" data-label="От кода к продукту" id="studio" style="--paper:#e8ecdb;--next:#e8ecdb">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h0"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">27</span>От кода к продукту<i></i><span>Развилка</span></div><h2>Три клиента просят три разные версии</h2><p class="situation">В школе таблица Excel, в вузе своя система, у сети колледжей — общий отчёт по филиалам. Заказчики по-разному называют одну и ту же заявку.</p><div class="refs"><button class="law" data-note="contract" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>ГК РФ · ст. 393 и 1235</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece toolkit landmark"></span><figcaption><span class="sign"><i></i>Выбор бизнес-модели</span></figcaption></figure><article class="option detour"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-6Q12 10 4 6m0 6V5h7m1 11q0-6 8-10m0 6V5h-7"/></svg>При условии</div><h3>Студия внедрения</h3><p>Любое изменение оценивается как проект. Это рабочая модель при оплачиваемой поддержке. Если каждую копию править бесплатно, маржа исчезнет.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Одно ядро и сменные адаптеры</h3><p>В ядре остаются понятия «заявка», «группа», «место» и «период». Различия храним в настройках. Второй заказчик запускает ту же версию расчёта.</p></article><div aria-hidden="true" class="endpoint detour"></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Если правила повторить нельзя, считаем прибыль отдельного проекта и не обещаем масштабирование.</p></div>
+ </div></section><section class="station stop  " data-i="28" data-region="5" data-label="От кода к продукту" id="money" style="--paper:#e8ecdb;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h1"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece counter landmark"></span><figcaption><span class="sign"><i></i>Модель за год</span></figcaption></figure><div class="largeStat">10 установок</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">28</span>От кода к продукту<i></i><span>Привал</span></div><h2>Установка приносит деньги или убыток?</h2><p class="situation">Годовая модель до налогов на условных цифрах. Клиент платит 160 тыс. ₽. Внедрение, привлечение и поддержка одной установки стоят 40 тыс. ₽. Постоянные расходы — 1,2 млн ₽.</p></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>10 установок</strong> Одна установка оставляет 120 тыс. ₽ на покрытие постоянных затрат. При десяти годовой результат равен нулю.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>12 установок</strong> 12 × 120 тыс. ₽ − 1,2 млн ₽ = 240 тыс. ₽ плюса. Это пример расчёта, а не прогноз продаж.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Рост поддержки</strong> Если каждая установка стоит команде 100 тыс. ₽, те же 12 продаж дают убыток 480 тыс. ₽. Для покрытия затрат нужны уже 20 установок.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Считаем полное время внедрения и поддержки второй организации. Эти часы решают, выгодно ли тиражирование.</p></div></div>
+ </div></section><section class="station stop reverse first" data-i="29" data-region="6" data-label="Развитие платформы" id="sdk" style="--paper:#daf0e8;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h2"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece parcel landmark"></span><figcaption><span class="sign"><i></i>Набор разработчика</span></figcaption></figure><div class="largeStat">SDK</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">29</span>Развитие платформы<i></i><span>Привал</span></div><h2>Сможет ли другой автор собрать модуль?</h2><p class="situation">Практический тест платформы. Даём внешней команде набор средств разработки и задачу сверить загрузку лабораторий. Не выдаём рабочие файлы.</p><div class="refs"><button class="law" data-note="sdk" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>ГК РФ · ст. 1235 и 152-ФЗ · ст. 19</span></button></div></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Что получает автор</strong> Схему входа, генератор вымышленных наборов, правила вычислений, ожидаемый результат и локальный стенд.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>Что сдаёт автор</strong> Пакет с версией, разрешениями, лицензией, тестами и сроком поддержки. Доступ в сеть и имена учащихся для этого модуля не нужны.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Что проверяет платформа</strong> Устойчивость к дублям, смене единиц и пропускам. Затем права, совместимость и возврат версии. Публикация не заменяет приёмку у клиента.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Доказательство готовности платформы — второй автор выпустил и обновил модуль по документации без правок ядра.</p></div></div>
+ </div></section><section class="station fork  " data-i="30" data-region="6" data-label="Развитие платформы" id="catalog" style="--paper:#daf0e8;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h0"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">30</span>Развитие платформы<i></i><span>Развилка</span></div><h2>Пора ли открывать маркетплейс?</h2><p class="situation">Автор хочет получить оплату за модуль. Команда ИнфоХаба рассчитывает на комиссию, но пока непонятно, кто будет отвечать за обновления.</p><div class="refs"><button class="law" data-note="platform" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>289-ФЗ · ст. 4 и ПП РФ № 54</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece market landmark"></span><figcaption><span class="sign"><i></i>Отбор авторов</span></figcaption></figure><article class="option weak"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Слабый путь</div><h3>Собирать как можно больше карточек</h3><p>Дубли и брошенные модули увеличивают расходы на проверку. Сама по себе витрина ещё не создаёт повторных продаж.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Начать с проверенной подборки</h3><p>Сначала собираем несколько заказов на одну задачу. Публикуем версии, цены, условия лицензии, срок поддержки и порядок отзыва.</p></article><div aria-hidden="true" class="endpoint weak"></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Перед посредничеством в сделках отдельно проверяем применимость 289-ФЗ, критерии платформы и договорную схему.</p></div>
+ </div></section><section class="station stop  " data-i="31" data-region="6" data-label="Развитие платформы" id="share" style="--paper:#daf0e8;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h1"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece counter landmark"></span><figcaption><span class="sign"><i></i>Две стороны сделки</span></figcaption></figure><div class="largeStat">15 %</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">31</span>Развитие платформы<i></i><span>Привал</span></div><h2>Автор в плюсе. Площадка в минусе</h2><p class="situation">Пример сделки через каталог. За год продано 12 лицензий по 90 тыс. ₽. Комиссия — 15 %. Стороны одной сделки считают свои расходы отдельно.</p></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Автор • +168 тыс. ₽</strong> После комиссии остаётся 76,5 тыс. ₽ с установки. Из них 25 тыс. ₽ стоит поддержка. При постоянных расходах 450 тыс. ₽ в год получается плюс 168 тыс. ₽.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>Площадка • −334 тыс. ₽</strong> Комиссия даёт 13,5 тыс. ₽ с продажи. Затраты на установку — 8 тыс. ₽. После 400 тыс. ₽ постоянных расходов площадка в минусе.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Порог • 73 продажи</strong> 400 тыс. ₽ делим на 5,5 тыс. ₽ и округляем вверх. Плате за сопровождение или изменение комиссии нужна проверка спроса у обеих сторон.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Суммы условные, до налогов. Пока каталог убыточен, ограничиваем число пакетов и отдельно оцениваем стоимость проверки.</p></div></div>
+ </div></section><section class="station fork reverse " data-i="32" data-region="6" data-label="Развитие платформы" id="future" style="--paper:#daf0e8;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h2"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="pitch"><div class="chapter"><span class="num">32</span>Развитие платформы<i></i><span>С 01.03.2027</span></div><h2>Что изменится 1 марта 2027 года?</h2><p class="situation">На 15 декабря 2026 года часть положений 243-ФЗ ещё не действует. Впереди новые полномочия Правительства и обязанности для отдельных участников рынка ИИ.</p><div class="refs"><button class="law" data-note="ai2027" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>243-ФЗ · ст. 5, 9, 10 и 13</span></button></div></div><figure class="diorama"><span aria-hidden="true" class="piece cloud landmark"></span><figcaption><span class="sign"><i></i>Норма на горизонте</span></figcaption></figure><article class="option danger"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2ZM12 8v6m0 3v.2"/></svg>Опасный путь</div><h3>Жёстко привязаться к одной модели</h3><p>Если проект попадёт под будущие требования о выборе моделей, дорогая замена затронет все приложения. Переходная оговорка имеет свои условия.</p></article><article class="option good"><div class="direction"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Дальше по карте</div><h3>Предусмотреть смену поставщика</h3><p>Выносим вызов ИИ в заменяемый адаптер. До релиза проверяем принятые акты, статус модели, условия перехода, права на результат и применимость маркировки.</p></article><div aria-hidden="true" class="endpoint danger"><span aria-hidden="true" class="piece alarm "></span></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>С 1 марта не возникает всеобщего запрета любых других моделей. Для конкретного внедрения важны случаи, исключения и переходные правила.</p></div>
+ </div></section><section class="station stop  " data-i="33" data-region="6" data-label="Развитие платформы" id="scale" style="--paper:#daf0e8;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r1"></div><div class="hill h0"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece city landmark"></span><figcaption><span class="sign"><i></i>Три направления роста</span></figcaption></figure><div class="largeStat">3 направления</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">33</span>Развитие платформы<i></i><span>Привал</span></div><h2>Что станет следующим продуктом?</h2><p class="situation">Сверка мест доказала пользу. Теперь можно проверять соседние задачи, в которых повторяются те же правила, роли и адаптеры.</p><div class="refs"><button class="law" data-note="scale" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"/></svg><span>152-ФЗ · ст. 3 и 5</span></button></div></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Для одного учреждения</strong> Из образца собрать повторяемый регламент. Сотруднику остаются сверка, согласование, календарь и передача дел с контрольным примером.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>Для сети</strong> Согласовать единицы, разослать формулу и принять проверенные агрегаты. Сравнивать только сопоставимые площадки и проверять риск раскрытия малых групп.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Для партнёров</strong> Сопоставлять свободные лаборатории, расписания и запросы групп. Вести совместные программы и собирать схожие запросы в одно задание для автора.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Следующий модуль выбираем по готовности повторного покупателя и возможности перенести правила в другую организацию.</p></div></div>
+ </div></section><section class="station stop  " data-i="34" data-region="6" data-label="Развитие платформы" id="pilot" style="--paper:#daf0e8;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r2"></div><div class="hill h1"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece toolkit landmark"></span><figcaption><span class="sign"><i></i>План, а не обещание</span></figcaption></figure><div class="largeStat">90 дней</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">34</span>Развитие платформы<i></i><span>Привал</span></div><h2>План команды на 90 дней</h2><p class="situation">Предлагаемые критерии пилота. Их стоит согласовать с покупателем до начала работ.</p></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Дни 1–15</strong> Найти двух заказчиков с одной задачей. Зафиксировать время ручной работы, критерии приёмки и владельцев бюджета.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>Дни 16–45</strong> Собрать сверку без обязательного ИИ. Согласовать потоки и права, воспроизвести два периода, показать ошибку формата и откат версии.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Дни 46–90</strong> Сократить время до приёмки хотя бы на 30 %. Установить то же ядро второй раз. Проверить оплату пилота и выпуск модуля независимым автором.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Нет второго запуска — меняем задачу. Нет второго покупателя — не расширяем каталог. Нет допуска — сохраняем только разрешённый стенд.</p></div></div>
+ </div></section><section class="station stop  " data-i="35" data-region="6" data-label="Развитие платформы" id="outcomes" style="--paper:#daf0e8;--next:#daf0e8">
+  <div class="terrain" aria-hidden="true"><div class="rings r3"></div><div class="hill h2"></div><span class="wood" style="--x:89%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:22%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:88%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="island"><figure class="diorama"><span aria-hidden="true" class="piece sign landmark"></span><figcaption><span class="sign"><i></i>Три возможных исхода</span></figcaption></figure><div class="largeStat">3 финала</div></div><div class="brief"><div class="pitch"><div class="chapter"><span class="num">35</span>Развитие платформы<i></i><span>Привал</span></div><h2>До какого финиша дошла команда?</h2><p class="situation">Есть несколько устойчивых результатов. Название продукта зависит от того, что команда смогла доказать.</p></div><div class="steps"><div class="stepline"><span aria-hidden="true">01</span><p><strong>Студия внедрения</strong> Клиенты оплачивают разные решения. Считаем прибыль каждого внедрения и поддерживаем ограниченный набор систем.</p></div><div class="stepline"><span aria-hidden="true">02</span><p><strong>Тиражируемое приложение</strong> Одна и та же сверка работает у разных клиентов. Продаём модуль, адаптеры и обновления. Внешних авторов пока нет.</p></div><div class="stepline"><span aria-hidden="true">03</span><p><strong>Платформа</strong> Внешний автор самостоятельно выпускает и поддерживает модуль. Повторные продажи покрывают расходы обеих сторон. Можно расширять каталог.</p></div></div><div class="proof"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6Zm-4 9 3 3 5-6"/></svg><p>Убыточные продажи, отсутствие допуска или повторного спроса — повод остановить соответствующее направление.</p></div></div>
+ </div></section><section class="station finish" id="finish" data-i="36" data-label="Финиш" data-region="6" style="--paper:#daf0e8;--next:#e8f4e3">
+ <div class="terrain" aria-hidden="true"><div class="rings r0"></div><div class="hill h0"></div><span class="wood" style="--x:12%;--y:6%;--w:5.3rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:84%;--y:83%;--w:4.7rem"><span aria-hidden="true" class="piece pines "></span></span><span class="wood" style="--x:13%;--y:67%;--w:2.1rem"><span aria-hidden="true" class="piece pines "></span></span></div><div class="board"><svg class="road" aria-hidden="true" preserveAspectRatio="none"></svg>
+ <div class="conclusion"><div class="chapter"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3m1 1q4-3 8-1t7-1v11q-3 3-7 1t-8 0Z"/></svg> Финиш <i></i> Решение команды</div>
+ <h2>Что в итоге<br>такое <em>ИнфоХаб?</em></h2>
+ <p class="statement">Среда, где разработчики собирают проверяемые приложения для образования, а школы, колледжи и вузы запускают их на своих данных.</p>
+ <p>Первый продукт — сверка заявок и свободных мест. Автор поставляет версию правил и тесты. Учреждение управляет данными, доступом и итоговым решением.</p>
+ <div class="promise"><span aria-hidden="true" class="piece shield "></span><div><b>Щит остаётся с продуктом.</b><p>Новые поля, подключения и обновления возвращают команду к проверке прав и целей обработки.</p></div></div>
+ </div>
+ <div class="goal"><span aria-hidden="true" class="piece light "></span><span class="sign"><i></i>Финиш</span></div>
+ <div class="exit-plan"><b>Порядок развития</b><span>Один платный модуль</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg><span>Вторая установка</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg><span>Независимый автор</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M8 6h10v10"/></svg><span>Каталог</span></div>
+ </div></section><footer>ИнфоХаб · Карта разработки <span>РФ · 15.12.2026</span><p>Ситуации и расчёты учебные. На карте разделены гипотезы команды и правовые требования. Проверяйте редакции актов, договор и статус конкретной системы перед внедрением.</p></footer></main>
+<div id="car" hidden aria-hidden="true"><span class="piece van"></span><b>152-ФЗ</b></div>
+<dialog id="memo" aria-labelledby="modalTitle">
+<div class="memo-top"><span class="small-caps">Правовая справка · РФ</span><form method="dialog"><button aria-label="Закрыть справку" title="Закрыть" class="exit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14m0-14L5 19"/></svg></button></form></div>
+<article id="detail"></article>
+</dialog>
+<script>const notes={
+ "purpose": [
+  "152-ФЗ · ст. 3, 5 и 6",
+  "Человека можно определить и косвенно. Приём, хранение и просмотр файла с такими сведениями уже могут быть обработкой. Для каждой цели требуется правовое основание, а состав данных должен быть соразмерен задаче.",
+  "Проверьте исходные файлы, скриншоты, обращения в поддержку, резервные копии и журналы. Удалите лишние поля на стороне источника. Установите срок хранения и порядок удаления.",
+  "s3 s5 s6 s181"
+ ],
+ "anonym": [
+  "152-ФЗ · ст. 3 и приказ № 140",
+  "Проверяют возможность определить человека без дополнительной информации и условия применения конкретного метода. Само удаление имени не доказывает обезличивание. У приказа Роскомнадзора есть своя область применения и исключения.",
+  "Для публичного примера не преобразуйте реальные строки. Возьмите искусственные значения. Для рабочих наборов отдельно оцените признаки, доступ к ключам сопоставления и возможность сопоставить отчёты.",
+  "s3 anon s5"
+ ],
+ "roles": [
+  "152-ФЗ · ст. 3 и 6",
+  "В одной поставке могут сосуществовать разные роли. Важно, кто определяет цели и состав данных и кто обрабатывает их по поручению. Если российский исполнитель действует по поручению, перед субъектом за его действия отвечает оператор. Исполнитель отвечает перед оператором. Для иностранного исполнителя есть особое правило ч. 6 ст. 6.",
+  "Разделите лицензию, настройку, поддержку и аналитику аккаунтов. Собственные цели платформы, включая обучение моделей, требуют самостоятельной правовой оценки.",
+  "s3 s6 s19"
+ ],
+ "notice": [
+  "152-ФЗ · ст. 6, 9 и 22",
+  "До начала обработки проверьте обязанность уведомить Роскомнадзор и исключения из ч. 2 ст. 22. При уже поданном уведомлении нужно проверить актуальность сведений. Согласие требуется не во всех случаях. Когда оно служит основанием, оформляйте его отдельно от других подписываемых или подтверждаемых документов.",
+  "До допуска реальных сведений определите основание для каждой операции. При участии представителя проверьте его полномочия. Для несовершеннолетних учитывайте возраст, дееспособность и характер действия.",
+  "s6 s9 s22"
+ ],
+ "mos": [
+  "Москва · № 447-ПП, п. 18",
+  "Пункт 18 касается организаций, не подведомственных органам исполнительной власти Москвы. Они обращаются к оператору КИС ГУСОЭВ. Доступ предоставляется при наличии технической возможности по соглашению с ДИТ Москвы. У пользователя есть обязанность сохранять конфиденциальность средств доступа.",
+  "Уточните актуальную редакцию положения, статус заказчика, доступный способ взаимодействия, перечень сведений и полномочия сторон. Это положение не обещает готового программного интерфейса для любого разработчика.",
+  "mos user art14"
+ ],
+ "gis": [
+  "149-ФЗ · ст. 14, ч. 8.1",
+  "Из государственной информационной системы нельзя передавать сведения в другую систему, не соответствующую требованиям защиты по ст. 16. Способ переноса сам по себе такого соответствия не устанавливает.",
+  "Уточните статус источника, назначение выгрузки и статус приёмника. Допустимость работы сотрудника с документом и допустимость его загрузки в стороннее приложение нужно оценить по фактической схеме.",
+  "art14 art16z s19"
+ ],
+ "education": [
+  "273-ФЗ · ст. 16, ч. 3.1",
+  "Условие касается основных общеобразовательных программ и программ среднего профессионального образования при электронном обучении или использовании дистанционных образовательных технологий, если обрабатываются персональные данные обучающихся. Предусмотрены государственные информационные системы и многофункциональный сервис обмена информацией.",
+  "Проверьте назначение каждой функции. Внутренний учёт помещений и дистанционное обучение — разные процессы. Эта часть статьи сама по себе не устанавливает одинаковое требование для всех функций и программ высшего образования.",
+  "art16"
+ ],
+ "case": [
+  "273-ФЗ · ст. 47 и приказ № 779",
+  "Для педагогов действуют ограничения на возложение дополнительной работы, в том числе по подготовке документов вне установленных перечней. Учитывайте вид программы и применимые дополнительные перечни субъекта РФ.",
+  "Сокращайте повторный ввод. Перед добавлением обязательной формы проверьте применимый перечень, роль сотрудника и то, можно ли взять показатель из уже разрешённого источника.",
+  "art47 order"
+ ],
+ "foreign": [
+  "149-ФЗ · ст. 13, ч. 2.4",
+  "Для перечисленных в законе операторов, включая операторов систем государственных и муниципальных учреждений, ограничено использование принадлежащих иностранным лицам программ и систем, работающих через интернет. Правительство определяет исключения. Норма не зависит только от наличия персональных данных.",
+  "Уточните принадлежность и способ работы каждого сервиса. Прокси в РФ не решает вопрос о конечном сервисе. Локально развёрнутую модель проверяйте отдельно с учётом лицензии, защиты и требований к системе.",
+  "art13 fstek"
+ ],
+ "hosting": [
+  "149-ФЗ · ст. 13 и 152-ФЗ · ст. 12, 18",
+  "При сборе данных граждан РФ операции из ч. 5 ст. 18 с базами за пределами РФ ограничены, с предусмотренными законом исключениями. До начала деятельности по трансграничной передаче проверьте отдельное уведомление Роскомнадзора, получателя и возможные запреты или ограничения.",
+  "Для подпадающих под ст. 13 систем проверьте размещение технических средств в РФ и требования к выбору провайдера хостинга из утверждённого перечня. Сверьте основную базу, журналы, резервные копии, аналитику и поддержку.",
+  "s18 s12 art13"
+ ],
+ "secure": [
+  "152-ФЗ · ст. 19 и 149-ФЗ · ст. 16",
+  "Требования к защите зависят от системы, угроз и категорий сведений. Законы не предписывают именно формат JSON или именно этот набор операций. Ограниченный язык правил — предлагаемое инженерное решение.",
+  "На стенде проверяем, что модуль не читает лишние поля, не открывает сетевых соединений и не изменяет исходные записи. Учитываем права пользователя, версии, целостность пакета и восстановление.",
+  "s19 art16z fstek"
+ ],
+ "flow": [
+  "152-ФЗ · ст. 5, 18.1 и 19",
+  "Для обработки нужны подтверждённые цели, меры оператора, защита и контроль доступа. Файл внутри учреждения всё равно остаётся предметом этих требований.",
+  "В проекте отделяем пакет автора от местных данных. Проверяем не только сам вход, но и ошибки, диагностику, снимки экрана, печать, экспорт и данные в резервных копиях.",
+  "s5 s181 s19"
+ ],
+ "fstek": [
+  "ФСТЭК · приказ № 117, пп. 60–61",
+  "Для подпадающих под требования систем нельзя передавать разработчику модели сведения ограниченного доступа из системы. Для пользовательских запросов и ответов нужны применимые проверки шаблонов, тематик, форматов, выявления недостоверных ответов и реагирования.",
+  "Для непосредственного включения ИИ в состав системы проверьте требование о доверенных технологиях или компонентах. Отдельно исключите нерегламентированное влияние ИИ на работу системы. Локальный запуск сам по себе этого не доказывает.",
+  "fstek art16z"
+ ],
+ "attest": [
+  "ФСТЭК · приказ № 117, п. 65",
+  "Определите, является ли система ГИС, иной ИС государственного учреждения или муниципальной системой. Для ГИС до начала обработки или хранения нужна аттестация. В отношении иных ИС государственных учреждений вопрос решает руководитель оператора или ответственное лицо. Для муниципальных систем учитывают п. 3 и специальные нормы.",
+  "Если обрабатываются персональные данные, проверьте и требования к ИСПДн. Если поставщик берёт на себя специальные работы по защите информации или криптографии, оцените лицензирование конкретных операций по ст. 12 закона № 99-ФЗ.",
+  "fstek sec1119 s19 lic"
+ ],
+ "test": [
+  "152-ФЗ · ст. 5, точность данных",
+  "Если расчёт связан с персональными данными, важны их точность, достаточность и актуальность по отношению к цели. В этом примере все строки вымышлены. Числа и формулы — проверка алгоритма, не правовая норма.",
+  "Одинаковый размер групп не является надёжным ключом. Фиксируйте источник и период. Действие, изменяющее итог, должно быть воспроизводимо.",
+  "s5"
+ ],
+ "decision": [
+  "152-ФЗ · ст. 16",
+  "Закон ограничивает решения, которые основаны исключительно на автоматизированной обработке персональных данных и порождают юридические последствия либо затрагивают права и законные интересы. Исключения включают письменное согласие и предусмотренные федеральным законом случаи с гарантиями прав.",
+  "Уточните применимость статьи. В предусмотренных случаях разъясните порядок и последствия, обеспечьте возможность возражения и его рассмотрение. Человек должен иметь реальную возможность пересмотреть результат.",
+  "s16"
+ ],
+ "special": [
+  "152-ФЗ · ст. 10 и 11",
+  "Данные о здоровье относятся к специальным категориям. Исключения и условия их обработки проверяют по ст. 10. Для биометрии важны характеристики данных и использование для установления личности по правилам ст. 11.",
+  "Не называйте все школьные записи специальными категориями. Определите, какие сведения действительно нужны. Лишнее свободное поле исключите ещё до экспорта.",
+  "s10 biom s5"
+ ],
+ "support": [
+  "152-ФЗ · ст. 6, ч. 3–6",
+  "Если обработка поручается другому лицу, проверьте согласие на поручение либо применимое исключение федерального закона. В поручении зафиксируйте данные и операции, цель, конфиденциальность, меры защиты, подтверждения выполнения требований и сообщения об инцидентах.",
+  "Назначьте ответственного и резервный канал. Ограничьте доступ сроком работ и конкретными задачами. По окончании проверьте отзыв полномочий, возврат или удаление копий.",
+  "s6 s19 op"
+ ],
+ "incident": [
+  "152-ФЗ · ст. 21, ч. 3.1",
+  "Сроки применяются при установлении неправомерной или случайной передачи, предоставления, распространения или доступа к персональным данным, повлекших нарушение прав субъектов. Сроки считаются с момента выявления инцидента оператором, уполномоченным органом или иным заинтересованным лицом.",
+  "Исполнитель немедленно сообщает оператору по согласованному регламенту. Уведомления Роскомнадзору направляет оператор. Отдельно проверяют другие применимые обязанности и исправляют причины.",
+  "op fullfine"
+ ],
+ "fines": [
+  "КоАП РФ · ст. 13.11 и примечания",
+  "В ч. 10–18 для должностных лиц и юридических лиц действуют специальные определения. НКО и государственные или муниципальные органы исключены из соответствующей категории юрлиц. Для ряда частей ИП отвечают как юрлица. Учитываются специальные правила назначения штрафов.",
+  "Часть 12 охватывает диапазон от 1 тыс. до 10 тыс. субъектов и (или) от 10 тыс. до 100 тыс. идентификаторов. Число строк не равно числу людей или идентификаторов. При нескольких основаниях и на границах диапазонов нужна юридическая квалификация.",
+  "fullfine fineQuery"
+ ],
+ "repeat": [
+  "КоАП РФ · ст. 13.11, ч. 15 и 18",
+  "Оборотная санкция для обычной компании составляет 1–3 % установленной законом выручки. При составе по ч. 15 пределы составляют 20–500 млн ₽, по ч. 18 — 25–500 млн ₽. Нужна предусмотренная законом история наказаний. Две ошибки сами по себе не образуют юридическую повторность.",
+  "Учитывайте категорию данных и обстоятельства каждого эпизода. Отдельно возможны договорные требования и, при наличии соответствующего состава, уголовно-правовая оценка незаконных действий с неправомерно полученными данными.",
+  "fullfine civ developer"
+ ],
+ "rights": [
+  "ГК РФ · ст. 1235, 1295 и 1296",
+  "Для служебных произведений действует режим ст. 1295. Если предмет договора — создание произведения по заказу, действует правило ст. 1296 о правах заказчика, если договором не предусмотрено иное. Оно не распространяется на договор, где исполнитель — сам автор.",
+  "Разграничьте ранее созданное ядро, заказные доработки и пользовательский контент. Проверьте цепочку прав и предусмотрите допустимые способы использования, лицензирование, условия оплаты и обновлений.",
+  "right author license"
+ ],
+ "buy": [
+  "ПП РФ № 1875 · позиция 146",
+  "При соответствующих закупках по 44-ФЗ или 223-ФЗ для программ и баз данных проверьте действующую редакцию национального режима, применимый запрет, предмет закупки и исключения. Для подтверждения российского происхождения в предусмотренном случае проверяют номер реестровой записи.",
+  "Разберите по составу ядро, подключаемые компоненты, лицензии и работы. Сверяйте исключения с закупщиком. Простое переименование лицензии в услугу не подтверждает допустимость поставки.",
+  "buy"
+ ],
+ "contract": [
+  "ГК РФ · ст. 393 и 1235",
+  "Убытки при нарушении обязательства и административный штраф — разные последствия. Важны условия договора, само нарушение, причинная связь и доказательства ущерба.",
+  "Согласуйте совместимые версии, сроки поддержки, приёмочные примеры, состав обновлений, правила миграции и оплату изменения интерфейса заказчика.",
+  "civ license"
+ ],
+ "sdk": [
+  "ГК РФ · ст. 1235 и 152-ФЗ · ст. 19",
+  "Права на распространение, техническая совместимость и допуск к рабочим данным проверяются отдельно. Площадка не может дать за заказчика разрешение на обработку его записей.",
+  "Укажите ограничения модуля до установки. При смене разрешений запрашивайте новый допуск. Согласуйте судьбу лицензии и данных при прекращении обслуживания.",
+  "license s19"
+ ],
+ "platform": [
+  "289-ФЗ · ст. 4 и ПП РФ № 54",
+  "Правовой статус зависит от признаков сервиса, установленных критериев и включения в соответствующий реестр. Само название «маркетплейс» ещё не определяет применимость режима посреднических цифровых платформ.",
+  "До запуска сделок установите участников, предмет договоров, порядок оплаты, роль площадки, условия возврата и поддержки. Проверьте актуальные критерии для своей модели.",
+  "pdef pcrit"
+ ],
+ "ai2027": [
+  "243-ФЗ · ст. 5, 9, 10 и 13",
+  "Основная часть закона действует с 01.09.2026. С 01.03.2027 вступает в силу, в частности, полномочие Правительства определять случаи применения исключительно суверенных и (или) национальных больших фундаментальных моделей и исключения. Для систем с моделями, созданными и (или) эксплуатируемыми на эту дату, предусмотрено переходное правило до 01.09.2032 при обработке и хранении данных в России.",
+  "Проверьте, на кого распространяются обязанности. Статья 9 касается в том числе возможности предупреждения об ИИ для аудио и визуальных материалов. Статья 10 предусматривает для предоставляющих возможность применения модели уведомления о правах и условиях доступа к результатам. Сверяйте подзаконные акты на дату запуска.",
+  "date gov ai9 ai10"
+ ],
+ "scale": [
+  "152-ФЗ · ст. 3 и 5",
+  "У сводных чисел может сохраняться связь с человеком, например в маленькой группе или при сопоставлении публикаций. Локальное выполнение расчёта не означает, что любой итог допустимо передать.",
+  "Проверьте минимальный размер группы, ограничение повторных запросов и состав отчёта. Если возможно выделить человека, пересмотрите публикацию и основания обработки.",
+  "s3 s5 anon"
+ ]
+}, titles={
+ "mesh": "Московская школа · новые сервисы МЭШ",
+ "rep": "МЭШ · инструкция, раздел отчётов",
+ "att": "МЭШ · сервисы и посещаемость",
+ "case": "Корпоративный университет · опыт школы № 1474",
+ "one": "1С:Университет ПРОФ · возможности",
+ "tools": "МОКО · обработка выгрузок",
+ "elma": "ELMA365 · конструктор приложений",
+ "mos": "Постановление Москвы № 447-ПП · КИС ГУСОЭВ, п. 18",
+ "user": "КИС ГУСОЭВ · пользовательское соглашение, пп. 3.5–3.7",
+ "art16": "273-ФЗ · ст. 16, ч. 3.1",
+ "art47": "273-ФЗ · ст. 47, ч. 6.1 и 6.2",
+ "order": "Приказ Минпросвещения № 779 от 06.11.2024",
+ "art13": "149-ФЗ · ст. 13, ч. 2.1, 2.1-1 и 2.4",
+ "art14": "149-ФЗ · ст. 14, ч. 8.1",
+ "art16z": "149-ФЗ · ст. 16, защита информации",
+ "fstek": "Приказ ФСТЭК № 117 от 11.04.2025 · пп. 1–5, 60, 61, 65",
+ "sec1119": "ПП РФ № 1119 · защита персональных данных в информационных системах",
+ "lic": "99-ФЗ · ст. 12, лицензируемые виды деятельности",
+ "s3": "152-ФЗ · ст. 3, определения",
+ "s5": "152-ФЗ · ст. 5, принципы обработки",
+ "s6": "152-ФЗ · ст. 6, основания и поручение",
+ "s9": "152-ФЗ · ст. 9, согласие",
+ "s10": "152-ФЗ · ст. 10, специальные категории",
+ "biom": "152-ФЗ · ст. 11, биометрия",
+ "s12": "152-ФЗ · ст. 12, передача за границу",
+ "s16": "152-ФЗ · ст. 16, автоматизированные решения",
+ "s18": "152-ФЗ · ст. 18, ч. 5, локализация",
+ "s181": "152-ФЗ · ст. 18.1, меры оператора",
+ "s19": "152-ФЗ · ст. 19, безопасность",
+ "op": "152-ФЗ · ст. 21, ч. 3.1, уведомление об инциденте",
+ "s22": "152-ФЗ · ст. 22, уведомление об обработке",
+ "anon": "Приказ Роскомнадзора № 140 от 19.06.2025 · обезличивание",
+ "fullfine": "КоАП РФ · ст. 13.11 с примечаниями",
+ "fineQuery": "КоАП РФ · ст. 4.1.2, особенности назначения штрафа",
+ "developer": "УК РФ · ст. 272.1, незаконно полученные данные",
+ "right": "ГК РФ · ст. 1295, служебные произведения",
+ "author": "ГК РФ · ст. 1296, произведения по заказу",
+ "license": "ГК РФ · ст. 1235, лицензионный договор",
+ "civ": "ГК РФ · ст. 393, возмещение убытков",
+ "buy": "ПП РФ № 1875 · национальный режим закупок",
+ "pdef": "289-ФЗ · ст. 4, статус и реестр платформ",
+ "pcrit": "ПП РФ № 54 от 28.01.2026 · дополнительные критерии",
+ "gov": "243-ФЗ · ст. 5, полномочия Правительства",
+ "date": "243-ФЗ · ст. 13, даты и переходные положения",
+ "ai9": "243-ФЗ · ст. 9, маркировка отдельных материалов",
+ "ai10": "243-ФЗ · ст. 10, уведомления о правах"
+}, urls={
+ "mesh": "https://shkolamoskva.ru/news/trend-na-personalizacziyu-kakie-novye-servisy-i-funkczii-poyavilis-v-moskovskoj-elektronnoj-shkole/",
+ "rep": "https://www.mos.ru/altmosmvc/static/mesh/files/teachers_instruction.pdf#page=47",
+ "att": "https://www.mos.ru/upload/newsfeed/pressevents/Servisi_MESh2.pdf#page=16",
+ "case": "https://corp-univer.ru/rshbo-mon-uch-i-vosp-rab-1474/",
+ "one": "https://solutions.1c.ru/catalog/university-prof/comparison",
+ "tools": "https://www.csedu.ru/moko/",
+ "elma": "https://elma365.com/ru/products/low-code/",
+ "mos": "https://www.mgpu.ru/wp-content/uploads/2025/10/17.-Polozhenie-o-kompleksnoj-IS-PP-g.-Moskvy-ot-10.07.2013-N-447-PP.pdf",
+ "user": "https://www.mgpu.ru/wp-content/uploads/2025/10/21.-Polzovatelskoe-soglashenie-KIS-GUSOEV.pdf",
+ "art16": "https://www.consultant.ru/document/cons_doc_LAW_140174/9ab9b85e5291f25d6986b5301ab79c23f0055ca4/",
+ "art47": "https://www.consultant.ru/document/cons_doc_LAW_140174/72466f2c8cc0866b7dab921ae53b3ff96887e713/",
+ "order": "https://www.consultant.ru/document/cons_doc_LAW_492443/",
+ "art13": "https://www.consultant.ru/document/cons_doc_LAW_61798/41021e09a57b2db1834266a1635d5a7a7a9e7ce9/",
+ "art14": "https://www.consultant.ru/document/cons_doc_LAW_61798/6b46c7cef112b2df9fc3d7f737c7bb1276e74225/",
+ "art16z": "https://www.consultant.ru/document/cons_doc_LAW_61798/0e9ec16b786dcbdaaa7f44abfc4a15e601d5be22/",
+ "fstek": "https://www.kontur-extern.ru/info/normativ/document/1/508188-prikaz-fstek-rf-ot-11-04-2025-n-117",
+ "sec1119": "https://www.consultant.ru/document/cons_doc_LAW_137356/92d969e26a4326c5d02fa79b8f9cf4994ee5633b/",
+ "lic": "https://www.consultant.ru/document/cons_doc_LAW_113658/6a4a5b5468ba8b99831699f7d048d2a5d7710610/",
+ "s3": "https://www.consultant.ru/document/Cons_doc_LAW_61801/4f41fe599ce341751e4e34dc50a4b676674c1416/",
+ "s5": "https://www.consultant.ru/document/cons_doc_LAW_61801/96fbc469f91f57235cc842a85e0516a99f23dc85/",
+ "s6": "https://www.consultant.ru/document/cons_doc_LAW_61801/315f051396c88f1e4f827ba3f2ae313d999a1873/",
+ "s9": "https://www.consultant.ru/document/Cons_doc_LAW_61801/6c94959bc017ac80140621762d2ac59f6006b08c/",
+ "s10": "https://www.consultant.ru/document/cons_doc_LAW_61801/26edb2934b899bf9c74c3a8f7e574651c6565e6d/",
+ "biom": "https://www.consultant.ru/document/cons_doc_LAW_61801/7336c78762a98b5f4f698b8c3800dca1111acc16/",
+ "s12": "https://www.consultant.ru/document/cons_doc_LAW_61801/e4ebbe1780de623c7cf32a59ca82a7bb523a25dd/",
+ "s16": "https://www.consultant.ru/document/cons_doc_LAW_61801/22e884a41450dcb5cb62d956583ad32abe2bbbe9/",
+ "s18": "https://www.consultant.ru/document/Cons_doc_LAW_61801/cbf4e15b7c330f9372e876cdf2bc928bad7950ef/",
+ "s181": "https://www.consultant.ru/document/cons_doc_LAW_61801/eeeebe22bf738fd65bb66b95cc278911ae2525ee/",
+ "s19": "https://www.consultant.ru/document/cons_doc_LAW_61801/ca9e5658710519f09ab2fdb8196fcb3eb024a051/",
+ "op": "https://www.consultant.ru/document/cons_doc_LAW_61801/d3fe43a7c415353b17faab255bc0de92bea127da/",
+ "s22": "https://www.consultant.ru/document/cons_doc_LAW_61801/d996966e22e1320c9de1ab82d9f6be12c3d9d765/",
+ "anon": "https://www.consultant.ru/document/cons_doc_LAW_511184/40cb9b325643edc065344a567cca4ec41c38ace9/",
+ "fullfine": "https://www.consultant.ru/document/cons_doc_LAW_34661/1f421640c6775ff67079ebde06a7d2f6d17b96db/",
+ "fineQuery": "https://www.consultant.ru/document/cons_doc_LAW_34661/e63ac0104d49c94000fa080ad8e9d43240d7dfc0/",
+ "developer": "https://www.consultant.ru/document/cons_doc_LAW_10699/deefead19003ba8266e85fbf42fc31f60ed3c698/",
+ "right": "https://www.consultant.ru/document/cons_doc_LAW_64629/b131343c6f094841b1ed8c5e6db72a390ea3e11c/",
+ "author": "https://www.consultant.ru/document/cons_doc_LAW_64629/e1a2a66199f94c314b8613a44d2abbad7203f7ee/",
+ "license": "https://www.consultant.ru/document/Cons_doc_LAW_64629/640cbca01ece35bc535ffe5e6d96b7988d2daf6b/",
+ "civ": "https://www.consultant.ru/document/cons_doc_LAW_5142/c1cbc60ba2b77d2acc7884f02c80b239e0a5e810/",
+ "buy": "https://www.consultant.ru/document/cons_doc_LAW_494318/92d969e26a4326c5d02fa79b8f9cf4994ee5633b/",
+ "pdef": "https://www.consultant.ru/document/cons_doc_LAW_511088/36e46f4c6a123ef341a79ca89ed8ab4ace6c9e8a/",
+ "pcrit": "https://www.consultant.ru/document/cons_doc_LAW_525381/5a4bd41edc89a6e6a8a2b44b06c5717413c74aa8/",
+ "gov": "https://www.consultant.ru/document/cons_doc_LAW_540336/f0658eb49a3acda0b9dca6e3479df66ff1119f88/",
+ "date": "https://www.consultant.ru/document/cons_doc_LAW_540336/fd579bab6d649f96d270e87b4b2a6f5865f3855b/",
+ "ai9": "https://www.consultant.ru/document/cons_doc_LAW_540336/8694776acd071da231c9a76eea4963707333e495/",
+ "ai10": "https://www.consultant.ru/document/cons_doc_LAW_540336/0f8923307069ede8717d3154864dd3f9bdecb5cd/"
+}, fineRows=[["1","Обработка без основания или несовместимая цель","150–300 тыс.","50–100 тыс."],["2","Нет обязательного письменного согласия либо нарушены требования к содержанию","300–700 тыс.","100–300 тыс."],["8","Локализация при сборе","1–6 млн","100–200 тыс."],["9","Повторное нарушение по ч. 8","6–18 млн","500–800 тыс."],["10","Пропуск обязательного уведомления о намерении обрабатывать данные","100–300 тыс.","30–50 тыс."],["11","Обязательное уведомление об инциденте пропущено или направлено поздно","1–3 млн","400–800 тыс."],["12","Неправомерная передача. Пример с 2 000 человек","3–5 млн","200–400 тыс."],["13","Пример с 25 000 человек","5–10 млн","300–500 тыс."],["14","Пример со 120 000 человек","10–15 млн","400–600 тыс."],["15","Повторность по условиям ч. 15","1–3 % · 20–500 млн","800 тыс. – 1,2 млн"],["16","Раскрытие специальных категорий","10–15 млн","1–1,3 млн"],["17","Раскрытие биометрии с учётом исключения","15–20 млн","1,3–1,5 млн"],["18","Повторность по условиям ч. 18","1–3 % · 25–500 млн","1,5–2 млн"]];
+(() => {
+ 'use strict';
+ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+ const stations=$$('.station'), car=$('#car'), bar=$('#bar'), progress=$('#progress');
+ let data=[],ticking=false,measuring=false,active=-1,small=false,barH=0,winH=0;
+ const cap=(n,lo,hi)=>Math.max(lo,Math.min(n,hi)), fmt=n=>Number(n.toFixed(2)),pad=n=>String(n).padStart(2,'0');
+ const visibleKeys=[1,6,11,17,21,25,29,36];
+ $('#milestones').innerHTML=visibleKeys.map(i=>`<i style="left:${i/36*100}%"></i>`).join('');
+ const milestones=$$('#milestones i');
+ function xAt(points,y){
+   if(y<=points[0][1])return points[0][0];
+   for(let j=1;j<points.length;j++){
+    const [x0,y0]=points[j-1],[x1,y1]=points[j];
+    if(y<=y1){const f=(y-y0)/(y1-y0);return x0+(x1-x0)*f*f*(3-2*f)}
+   }
+   return points[points.length-1][0]
+ }
+ function bezier(points){
+  let d='M'+fmt(points[0][0])+' '+fmt(points[0][1]);
+  for(let i=1;i<points.length;i++){
+    let [x,y]=points[i-1],[X,Y]=points[i],s=(Y-y)/3;
+    d+=' C'+[x,y+s,X,Y-s,X,Y].map(fmt).join(' ')
+  }
+  return d
+ }
+ const colors={safe:['#296250','#168164','#d9f9cb'],fire:['#9f4b39','#d45d47','#fff2c9'],maybe:['#ab7533','#d9a03b','#fff8cf']};
+ function road(d,w,col,under=false){
+  const [edge,middle,line]=colors[col],a=fmt(w);
+  const stroke=(c,b,more='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${fmt(b)}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+  if(under)return stroke('#74633349',a*1.52,'transform="translate(0 '+fmt(a*.083)+')"')+stroke('#baa670',a*1.46)+stroke('#fbefd0',a*1.36)+stroke(edge,a*1.04);
+  return stroke(middle,a*.94)+stroke(line,a*.073,`stroke-dasharray="${fmt(a*.31)} ${fmt(a*.285)}" opacity=".92"`)
+ }
+ function routeIcon(p,y,t,w){
+  const cx=xAt(p,y),cx0=xAt(p,y-3),cx1=xAt(p,y+3);
+  const angle=Math.atan2(cx0-cx1,6)*180/Math.PI;
+  const s=w/42;
+  return `<g transform="translate(${fmt(cx)} ${fmt(y)}) rotate(${fmt(angle)}) scale(${fmt(s)})"><circle r="16.8" fill="${colors[t][0]}"/><path d="m-7 -4 7 8 7-8" stroke="#fff9cd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`
+ }
+ function splitMark(x,y,w){
+   return `<g transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(w/40)})">
+    <circle r="20" fill="#115c4c" stroke="#fdf1bc" stroke-width="2.8"/><path d="M0-11v8Q0 3-10 8m1-8-2 9 9 1M0-3Q0 3 10 8M9 0l2 9-9 1" stroke="#fff8d5" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
+ }
+ function calc(el,idx){
+   let b=el.querySelector('.board'),r=b.getBoundingClientRect(),W=r.width,H=r.height;
+   const start=idx===0,last=idx===stations.length-1,isFork=el.classList.contains('fork'),rev=el.classList.contains('reverse');
+   const dir=rev?-1:1,alt=el.querySelector('.option:not(.good)'),good=el.querySelector('.option.good'),guard=el.querySelector('.endpoint');
+   let soft=!!(alt?.classList.contains('detour')||alt?.classList.contains('weak')),t=soft?'maybe':'fire';
+   let p=[],branch=null,ar=[],joint=null,extra='',top=r.top+window.scrollY;
+   const size=small?cap(W*.039,13,22):cap(W*.0315,30,58), flip=x=>rev?1-x:x;
+   const yMid=n=>{let v=n.getBoundingClientRect();return v.top-r.top+v.height*.5};
+   if(!small){
+    if(start){
+     p=[[.74,.265],[.654,.498],[.734,.732],[.5,1.001]].map(([x,y])=>[x*W,y*H]);
+     branch=[p[1],[.89*W,.638*H]];joint=p[1];ar=[.854*H]
+    }else if(last){
+     p=[[.5,0],[.573,.229],[.524,.462],[.663,.66],[.82,.55]].slice(0,4).map(([x,y])=>[x*W,y*H]);
+     ar=[.289*H]
+    }else if(isFork){
+     const y=yMid(alt),k=y/H,gate=Math.min(.39,k-.21)*H,merge=Math.max(.87,k+.225)*H;
+     const delta=((idx%3)-1)*.025;
+     p=[[.5*W,-.55],[flip(.50+delta)*W,H*.165],[.5*W,gate],[flip(.616)*W,y],[.5*W,Math.min(merge,H*.942)],[.5*W,H+.55]];
+     const endY=y+H*.045;
+     branch=[[.5*W,gate],[flip(.38)*W,soft?y:endY]];
+     if(soft)branch.push([.5*W,Math.min(merge,H*.942)]);
+     joint=p[2];ar=[y];if(guard)guard.style.top=fmt(endY)+'px'
+    }else{
+     p=[[.5,0],[flip(.381),.293],[flip(.454),.525],[flip(.356),.75],[.5,1]].map(([x,y])=>[x*W,y*H]);
+     p[0][1]=-.55;p[p.length-1][1]+=.55;ar=[H*.303,H*.74]
+    }
+   }else{
+    const lane=W*.084;
+    if(start){
+     let startY=yMid(el.querySelector('.starting'));
+     const unit=H-startY;
+     p=[[W*.58,startY],[W*.405,startY+unit*.29],[W*.254,startY+unit*.695],[lane,H+.5]];
+     branch=[p[1],[W*.825,startY+unit*.53]];joint=p[1];ar=[startY+unit*.77];
+    }else if(isFork){
+     const a=yMid(alt),g=yMid(good);
+     const y0=a-alt.offsetHeight*.57;
+     p=[[lane,-.5],[.112*W,y0*.42],[lane,y0],[.064*W,a],[.128*W,g],[lane,H*.942],[lane,H+.5]];
+     branch=[[lane,y0],[.153*W,a]];
+     if(soft)branch.push([.128*W,g]);
+     if(guard)guard.style.top=fmt(a)+'px';joint=p[2];ar=[g]
+    }else if(last){
+     p=[[lane,-.5],[.106*W,H*.18],[lane,H*.46],[.125*W,H*.685],[lane,H*.88]];
+     ar=[H*.42]
+    }else{
+     p=[[lane,-.5],[.125*W,H*.23],[lane,H*.49],[.122*W,H*.74],[lane,H+.5]];
+     ar=[.235*H,.72*H]
+    }
+   }
+   let d=bezier(p),a=branch&&bezier(branch),thin=size*(small?.74:.81);
+   if(branch){extra+=road(a,thin,t,true)}
+   extra+=road(d,size,'safe',true);
+   if(branch)extra+=road(a,thin,t);
+   extra+=road(d,size,'safe');
+   if(branch&&soft)extra+=routeIcon(branch,branch[1][1],t,thin*1.23);
+   if(joint&&!small)extra+=splitMark(joint[0],joint[1],size);
+   for(let y of ar)extra+=routeIcon(p,y,'safe',size*1.08);
+   if(last)extra+=`<circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="${size*.615}" fill="#f3c562" stroke="#fff9e2" stroke-width="4"/>`;
+   return {b,svg:b.querySelector('.road'),p,extra,W,H,x:r.left,top,idx}
+ }
+ function measure(){
+  measuring=false;
+  small=window.matchMedia('(max-width:820px)').matches;
+  winH=window.innerHeight;
+  barH=bar.offsetHeight;
+  data=stations.map(calc);
+  for(const a of data){
+   a.svg.setAttribute('viewBox','0 0 '+a.W+' '+a.H);
+   a.svg.innerHTML=a.extra
+  }
+  car.hidden=false;drive()
+ }
+ function redraw(){if(!measuring){measuring=true;requestAnimationFrame(measure)}}
+ function drive(){
+   ticking=false;if(!data.length)return;
+   let y=window.scrollY+barH+(winH-barH)*(small?.445:.475);
+   let i=0;
+   while(i<data.length-1&&data[i+1].top<=y)i++;
+   let a=data[i],py=y-a.top,last=i===data.length-1;
+   if(i===0&&small)py=Math.max(py,a.p[1][1]+.077*(a.H-a.p[0][1]));
+   if(last)py=Math.min(py,a.p.at(-1)[1]);
+   let x=a.x+xAt(a.p,py),top=py+a.top-window.scrollY;
+   car.style.transform=`translate3d(${fmt(x)}px,${fmt(top)}px,0) translate(-50%,-50%)`;
+   let f=cap((i+py/a.H-.49)/36,0,1);
+   const atBottom=window.scrollY+winH>=document.documentElement.scrollHeight-4;
+   if(atBottom||last)f=1;
+   progress.style.width=(100*f)+'%';
+   if(active!==i){
+    active=i;
+    $('#region').textContent=stations[i].dataset.label;
+    $('#counter').textContent=last?'35 / 35':pad(i)+' / 35';
+    milestones.forEach((v,j)=>v.classList.toggle('past',i>=visibleKeys[j]));
+    document.body.dataset.place=last?'end':i===0?'begin':'road';
+   }
+ }
+ function update(){if(!ticking){ticking=true;requestAnimationFrame(drive)}}
+ const modal=$('#memo');
+ function table(){
+ return `<h3>Возможные санкции в рублях</h3><div class="fine-table"><div class="penalty"><span>Ч.</span><span>Ситуация</span><span>Юрлицо</span><span>Должн. лицо</span></div>${fineRows.map((x,i)=>`<div class="penalty ${i===6?'on':''}"><b>${x[0]}</b><span>${x[1]}</span><span>${x[2]}</span><span>${x[3]}</span></div>`).join('')}</div>
+ <p class="note">Выборка из ст. 13.11 КоАП РФ. В ч. 10–18 применяются особые определения для должностных лиц и юрлиц. Для ч. 15 и 18 указаны ставки и пределы для обычной компании. Размеры не суммируются автоматически.</p>`
+ }
+ function show(key){
+   const n=notes[key];if(!n)return;
+   $('#detail').innerHTML=`<h2 id="modalTitle">${n[0]}</h2><p>${n[1]}</p><h3>Что проверить команде</h3><p>${n[2]}</p>${['fines','repeat'].includes(key)?table():''}
+   <div><h3>Источники</h3>${n[3].split(' ').map(k=>`<a href="${urls[k]}" class="source" target="_blank" rel="noopener noreferrer">${titles[k]}<span aria-hidden="true">↗</span></a>`).join('')}</div>
+   <p class="note">Аналитическое пояснение на 15 декабря 2026 года. Для поставки проверьте актуальную редакцию и применимость к конкретной системе.</p>`;
+   modal.showModal();document.documentElement.classList.add('in-dialog');modal.scrollTop=0;modal.querySelector('.exit').focus({preventScroll:true});
+ }
+ document.addEventListener('click',e=>{let b=e.target.closest('button[data-note]');if(b)show(b.dataset.note)});
+ modal.addEventListener('click',e=>{if(e.target!==modal)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()});
+ modal.addEventListener('close',()=>document.documentElement.classList.remove('in-dialog'));
+ document.addEventListener('keydown',e=>{
+   if(modal.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches('input,textarea,select'))return;
+   if(!['ArrowRight','ArrowLeft','PageDown','PageUp'].includes(e.code)||small)return;
+   e.preventDefault();
+   const step=['ArrowLeft','PageUp'].includes(e.code)?-1:1;
+   const dst=data[cap(active+step,0,data.length-1)];
+   let start=dst.top-barH-Math.max(0,(winH-barH-dst.H)*.5);
+   window.scrollTo({top:start,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ });
+ window.addEventListener('scroll',update,{passive:true});
+ window.addEventListener('resize',redraw);
+ window.addEventListener('pageshow',redraw);
+ window.addEventListener('hashchange',update);
+ window.addEventListener('beforeprint',measure);
+ window.addEventListener('afterprint',redraw);
+ if(document.fonts)document.fonts.ready.then(redraw);
+ if(typeof ResizeObserver==='function'){const ob=new ResizeObserver(redraw);ob.observe($('#map'))}
+ measure()
+})();
+</script>
+</body></html>
