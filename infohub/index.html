@@ -316,6 +316,45 @@ dialog::backdrop{background:#142c3c75;backdrop-filter:blur(5px)}
 @media(max-height:560px){#chapters{display:none}header .rail{height:3.16rem}#controls{height:2.96rem}footer{padding-bottom:.15rem}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+.moneyBars{display:grid;gap:.31rem;margin-block:.1rem}
+.moneyBars>div{display:grid;align-items:center;grid-template-columns:6.4rem 1fr;gap:.36rem;font-size:.74rem;font-weight:690;color:var(--muted)}
+.moneyBars>div+div .track i{background:linear-gradient(90deg,#d75576,#f3909f)}
+.moneyBars .track{height:.42rem}
+#econResult .ledger .row{padding-block:.46rem}
+#econResult{gap:.62rem}
+#econResult .info{padding:.81rem 1rem}
+#stage .stack>.link{align-self:flex-start}
+@media(min-width:901px) and (min-height:561px){
+ #stage{padding-block:1.04rem}
+ .chapter:nth-child(4) .ic{display:none}
+ .chapter{min-height:4.25rem}
+ .head{margin-bottom:1.12rem}
+ .thirds .panel{padding:1.35rem;gap:.83rem}
+ .half.hero{gap:1.64rem}
+ .hero .lead{font-size:1.12rem}
+ .half.hero>.stack{gap:.94rem}
+ .panel{padding:1.48rem}
+ .flow>div{padding:.9rem}
+ .scene .info{padding:.91rem 1.05rem}
+}
+@media(max-height:730px) and (min-width:901px){
+ .chapter{min-height:3.3rem}
+ .stack{gap:.8rem}.tight{gap:.48rem}
+ .panel{padding:1.16rem}
+ .scene .info{padding:.74rem .9rem}
+ .head{margin-bottom:.8rem}
+ .entry p{margin-top:.18rem}
+}
+@media(max-width:600px){
+ .hero .tabs{width:100%;flex-wrap:nowrap}
+ .hero .tabs button{padding-inline:.4rem;font-size:clamp(.65rem,3.2vw,.82rem)}
+ .hero .actions .link{min-height:2.6rem}
+ .hero .actions{gap:.28rem .8rem}
+ .hero .actions .primary,.hero .actions .link{font-size:.82rem}
+ #stage{padding-top:1.24rem}
+ #stage .head h2{font-size:clamp(1.7rem,7.7vw,2.1rem)}
+}
+
 </style>
 </head>
 <body>
@@ -631,6 +670,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
 const nf=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}).format(n);
 const pct=n=>n===null?'—':nf(n*100)+' %';
+const plural=new Intl.PluralRules('ru');
+const seats=n=>n+' '+({one:'место',few:'места',many:'мест'}[plural.select(n)]||'мест');
 const pad=n=>String(n).padStart(2,'0');
 const icons={
 left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',arrow:'M3 12h17m-7-7 7 7-7 7',ext:'M6 18 18 6M7 6h11v11',x:'M5 5l14 14M19 5 5 19',yes:'m4 12 5 5L20 6',
@@ -705,9 +746,9 @@ const p=[
 ['Команда платформы','Команда ИнфоХаба задаёт формат пакета, проверяет версии и помогает авторам продавать модули повторно.','money','Проверить экономику']
 ][st.aud];
 return `<div class="half hero"><div class="stack"><div><div class="kicker">ИнфоХаб / концепция платформы</div><h1>Один модуль.<br><em>Разные школы<br>и вузы.</em></h1></div>
-<p class="lead">Как передавать между организациями готовые решения, оставляя рабочие данные на месте?</p>
+<p class="lead">ИнфоХаб помогает разработчикам выпускать готовые приложения, а организациям — запускать их на своих данных внутри собственной сети.</p>
 ${tabs('aud',['Учреждение','Разработчик','Платформа'])}
-<div id="pitch" class="stack tight pop"><p class="small">${p[1]}</p><div class="actions">${linkTo(p[2],p[3],'primary')}${openBtn('toc','Все 20 слайдов')}</div></div>
+<div id="pitch" class="stack tight pop"><p class="small">${p[1]}</p><div class="actions">${linkTo(p[2],p[3],'primary')}${openBtn('pitch','Как представить проект')}</div></div>
 </div>${heroArt()}</div>`};
 makers.example=()=>{
 let title=st.eg===0?'Бронирование лаборатории':'Места для практики',obj=st.eg===0?'Заявки от классов':'Заявки от кафедр',slots=st.eg===0?'Места в лабораториях':'Места у партнёров';
@@ -738,10 +779,10 @@ ${openBtn('reportMath','Показать расчёт и ограничения'
 makers.rooms=()=>{
 let x=allocate(st.slots);
 return head('Демонстрация 2 / вымышленные данные','Хватит ли мест <em>пяти группам?</em>','Добавьте сеансы и посмотрите, как меняется распределение. Группа приходит целиком, на одно занятие принимается одна группа.')+`<div class="split"><div class="stack tight">
-<h4>Доступные сеансы</h4>${sessions.map((s,i)=>toggle('slots',i,s.host+' · '+s.day,s.seats+' мест')).join('')}
+<h4>Доступные сеансы</h4>${sessions.map((s,i)=>toggle('slots',i,s.host+' · '+s.day,seats(s.seats))).join('')}
 <div class="actions"><button class="ghost" data-act="all">Все сеансы</button><button class="ghost" data-act="three">Исходные три</button>${openBtn('allocation','Условия')}</div></div>
 <div class="panel stack pop"><div class="between"><div><div class="big">${x.persons} из 88</div><p>участников получили места</p></div>${stamp(x.count+' из 5 групп',x.count===5?'good':'')}</div>${bar(x.persons/88)}
-<div class="ledger">${requests.map((r,i)=>{let s=sessions[x.rooms[i]];return line(r.org+' · '+r.n, s?s.host+' / '+s.day+' · '+s.seats+' мест':'<span class="red">Нет сеанса</span>')}).join('')}</div>
+<div class="ledger">${requests.map((r,i)=>{let s=sessions[x.rooms[i]];return line(r.org+' · '+r.n, s?s.host+' / '+s.day+' · '+seats(s.seats):'<span class="red">Нет сеанса</span>')}).join('')}</div>
 <div class="note">Вне расписания — ${88-x.persons} чел. Остаток мест на включённых сеансах — ${x.empty}.</div></div></div>`};
 makers.design=()=>{
 let a=architecture[st.scheme];
@@ -822,15 +863,19 @@ function calcCost(id,row){
 let [n,price,variable,fixed,commission]=row,unit=price*(id===0?1:id===1?(100-commission)/100:commission/100),part=unit-variable,margin=n*part-fixed;
 return {unit,part,gross:n*unit,cost:n*variable+fixed,margin,threshold:part>1e-8?Math.ceil(fixed/part-1e-9):null};
 }
+function financeBars(a){
+ let max=Math.max(a.gross,a.cost,1);
+ return `<div class="moneyBars" aria-label="Сравнение поступлений и затрат"><div><span>Поступления</span><div class="track"><i style="--pct:${a.gross/max*100}%"></i></div></div><div><span>Расходы</span><div class="track"><i style="--pct:${a.cost/max*100}%"></i></div></div></div>`
+}
 const costNames=['Команда продукта','Автор модуля','Площадка'];
 function slider(i,title,max,step,min=0){
 let value=st.cost[st.econ][i];return `<label class="label"><span class="between">${title}<output id="out${i}" for="range${i}">${i===0?nf(value):i===4?value+' %':amount(value)}</output></span><input aria-label="${title}" id="range${i}" data-range="${i}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`}
 function econResult(){
 let id=st.econ, r=st.cost[id], x=calcCost(id,r);
-let bottleneck=x.part<=0?'Каждая следующая продажа не покрывает переменных затрат. Нужно менять цену или себестоимость.':x.margin<-.001?'До покрытия всех заданных расходов нужно ещё '+(x.threshold-r[0])+' установок.':x.margin<.001?'Вы на уровне безубыточности. Резерв на непредвиденные расходы отсутствует.':'При заданных условиях продажи покрывают учтённые расходы.';
+let bottleneck=x.part<=0?'Каждая следующая продажа не покрывает переменных затрат. Нужно менять цену или себестоимость.':x.margin<-.001?'До безубыточности осталось продать лицензий — '+nf(x.threshold-r[0])+'.':x.margin<.001?'Вы на уровне безубыточности. Резерв на непредвиденные расходы отсутствует.':'При заданных условиях продажи покрывают учтённые расходы.';
 return `<div class="between"><span class="tag">Результат за год</span>${stamp(x.margin<-.001?'Убыток':x.margin>.001?'Плюс':'Баланс',x.margin<-.001?'bad':'good')}</div>
 <div class="big ${x.margin<-.001?'red':'green'}">${amount(Math.abs(x.margin)<.001?0:x.margin)}</div>
-<div class="ledger">${line(['Поступления','После комиссии','Комиссионный доход'][id],amount(x.gross))}${line('Учтённые расходы',amount(x.cost))}${line('Вклад одной установки',amount(x.part))}${line('Безубыточность, установок',x.threshold??'Недостижима')}</div>
+${financeBars(x)}<div class="ledger">${line(['Поступления','После комиссии','Комиссионный доход'][id],amount(x.gross))}${line('Учтённые расходы',amount(x.cost))}${line('Вклад одной установки',amount(x.part))}${line('Безубыточность, установок',x.threshold??'Недостижима')}</div>
 ${info(x.margin<-.001?'warn':'mint',bottleneck)}`}
 makers.money=()=>{
 let id=st.econ;
@@ -856,7 +901,7 @@ return ['Платформа и каталог','В этой модели пов�
 }
 makers.future=()=>{
 let o=outcome(st.path,st.cost);
-return head('Сценарии / модель решения','Во что <em>вырастет ИнфоХаб?</em>','Отметьте пройденные этапы. Модель учитывает и значения из калькулятора, исход задаёт первое невыполненное условие.')+`<div class="split"><div class="stack tight">
+return head('Сценарии / модель решения','Во что <em>вырастет ИнфоХаб?</em>','Отметьте пройденные этапы. Модель учитывает расчёты и показывает первое условие, которое мешает росту.')+`<div class="split"><div class="stack tight">
 ${pathLabels.map((t,i)=>toggle('path',i,t,'',st.path[i])).join('')}
 <div class="actions"><button class="ghost" data-act="no">Без допуска</button><button class="ghost" data-act="done">Все этапы</button><button class="ghost" data-act="win">Пример роста</button></div></div>
 <div class="panel stack pop"><div class="between"><span class="tag">Возможный исход</span>${stamp(st.path.filter(Boolean).length+' / 5 условий',o[5])}</div><h3 class="${o[5]==='bad'?'red':'green'}">${o[0]}</h3><p>${o[1]}</p>${info(o[5]==='bad'?'warn':'mint',o[2])}
@@ -895,6 +940,15 @@ if(id.startsWith('idea')){
  <div class="actions">${[3,5,7].includes(i)?linkTo(i===7?'rooms':'report','Проверить на примере','primary'):''}${openBtn('idea'+((i+1)%10),'Следующее направление')}</div></div>`]
 }
 switch(id){
+case 'pitch':return ['Как представить ИнфоХаб',`<div class="stack">
+<p class="lead">Один модуль задаёт правила работы. Каждая организация привязывает свои поля, проверяет результат и решает, какую версию запускать.</p>
+${entry('home','Руководителю школы','«Покажите отчёт, на который уходит утро. Мы воспроизведём его на двух пробных периодах и покажем, откуда взялось каждое число».')}
+${entry('people','Руководителю вуза','«У кафедр разные таблицы. Согласуем общую методику, найдём расхождения и соберём проверяемый итог по факультетам».')}
+${entry('code','Независимому разработчику','«Проверьте модуль на стенде без доступа к записям учащихся. Предложите его второй организации и отдельно оцените настройку и поддержку».')}
+${entry('layers','Команде платформы и партнёрам','«Проверим, сможет ли сторонний автор собрать и сопровождать решение без прямого участия команды ядра. Это условие для запуска каталога».')}
+${entry('lock','Службе информационной безопасности','«Предоставим карту потоков, состав пакета и список разрешений. Продемонстрируем запуск с отключённой сетью и отзыв версии до обсуждения доступа к данным».')}
+${info('tone','Формулировки для предложения пилота. До заключения договора закрепите проверяемый результат, срок и роли.')}
+<div class="actions">${linkTo('models','Сравнить продукты','primary')}${openBtn('toc','Все 20 слайдов')}</div></div>`];
 case 'toc':return ['Содержание',catalogue()];
 case 'refs':return ['Источники и оговорки',`<div class="stack">
 <p>Российская Федерация, срез на 15.12.2026. Ссылки открываются отдельно. При внедрении проверяйте действующую редакцию, статус системы, договор и локальные акты. Это аналитическая презентация, без заключения по конкретному заказчику.</p>
@@ -917,7 +971,7 @@ case 'reportMath':{
  return ['Две методики расчёта',`<div class="stack">
 <div class="box ledger">${['Школа · 20 и 40 уроков × 45 мин','Колледж · 90 и 100 пар × 90 мин','Вуз · минуты'].map((t,i)=>line(t,st.load.includes(i)?nf(times[i].busy*times[i].unit)+' / '+nf(times[i].total*times[i].unit):'Исключено')).join('')}</div>
 ${entry('chart','Доля занятого времени',x.available?nf(x.busy)+' ÷ '+nf(x.available)+' = '+pct(x.share)+'. У каждой минуты одинаковый вес.':'Для расчёта выберите площадку.')}
-${entry('compare','Среднее по площадкам',x.available?'Получается '+pct(x.average)+'. У каждой площадки одинаковый вес. Это ответ на вопрос о средней площадке, а не о времени всей сети.':'Среднее не определено.')}
+${entry('compare','Среднее по площадкам',x.available?'Получается '+pct(x.average)+'. У каждой площадки одинаковый вес. Это среднее по организациям, независимо от количества доступных часов.':'Среднее не определено.')}
 ${info('tone','Для реальной сводки согласуйте период, доступность помещений и правила отмен. Даже агрегаты проверяйте на возможность выделить человека в маленькой группе.')}
 </div>`]}
 case 'allocation':return ['Правила распределения',`<div class="stack"><div class="box ledger">${requests.map(q=>line(q.org+' · '+q.n+' чел.',q.days.join(' или '))).join('')}</div>
@@ -996,11 +1050,31 @@ $('modalHeading').textContent=data[0];$('dialogbody').innerHTML=data[1];
 if(!d.open)d.showModal();d.scrollTop=0;$('close').focus({preventScroll:true});
 }
 function shut(){if($('modal').open){$('modal').close();if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true})}}
+function fitScene(){
+ const stage=$('stage'),scene=stage.firstElementChild,viewer=$('viewer');
+ if(!scene)return;
+ scene.style.zoom='';
+ if(innerWidth<=900||innerHeight<=560)return;
+ const room=viewer.clientHeight-2*parseFloat(getComputedStyle(stage).paddingTop)-4;
+ const natural=scene.offsetHeight;
+ if(natural>room&&room>0){
+   let ratio=Math.max(.82,Math.floor(room/natural*100)/100);
+   scene.style.zoom=ratio;
+   for(let i=0;i<4;i++){
+     let actual=scene.offsetHeight*ratio;
+     if(actual>=room-8||ratio>=1)break;
+     let prev=ratio;
+     ratio=Math.min(1,ratio+.025);scene.style.zoom=ratio;
+     if(scene.offsetHeight*ratio>room){scene.style.zoom=prev;break}
+   }
+ }
+}
 function render(refresh=false){
 let [key,title,group]=slides[index],v=$('viewer'),y=v.scrollTop,f=document.activeElement,focusId=f?.id,tag=f?.dataset;
 let match=tag?.set?'[data-set="'+tag.set+'"][data-v="'+tag.v+'"]':tag?.tog?'[data-tog="'+tag.tog+'"][data-v="'+tag.v+'"]':tag?.act?'[data-act="'+tag.act+'"]':'';
 document.body.dataset.ch=group;
 $('stage').innerHTML=`<section class="scene" style="${refresh?'animation:none':''}" aria-label="${title}">${makers[key]()}</section>`;
+fitScene();
 if(refresh){
 v.scrollTop=y;const b=(focusId&&$(focusId))||(match&&$('stage').querySelector(match));if(b)b.focus({preventScroll:true});
 } else {
@@ -1035,7 +1109,7 @@ function onClick(e){
 const b=e.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;
 if(b.id==='auto'){if(index===slides.length-1&&!auto)go(0,true);else setAuto(!auto);return}
 setAuto(false);
-if(d.to){if(index===9&&d.to==='money')st.econ=1;return go(d.to)}
+if(d.to){if(index===9&&d.to==='money')st.econ=1;if(index===0&&d.to==='money')st.econ=0;return go(d.to)}
 if(d.dialog)return openDialog(d.dialog);
 if(d.pen!==undefined){st.penalty=+d.pen;shut();render(true);return}
 if(b.id==='prev')return move(-1);
@@ -1065,6 +1139,9 @@ render(true);
 if(d.set==='fail')$('stage').querySelector('button[data-set="fail"]')?.focus({preventScroll:true})
 }
 function init(){
+let fitFrame;
+window.addEventListener('resize',()=>{cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(fitScene)});
+if(document.fonts)document.fonts.ready.then(fitScene);
 document.querySelectorAll('[data-ic]').forEach(x=>x.innerHTML=ic(x.dataset.ic));
 $('waves').innerHTML=Array.from({length:28},(_,i)=>`<path d="M-50 ${420+12*i} C 270 ${305+13*i}, 524 ${110+21*i}, 820 ${406+11*i} S 1150 ${560-i*7}, 1330 ${200+i*24}" fill="none" stroke="#fff" stroke-width="1.45"/>`).join('');
 if(!document.fullscreenEnabled)$('fs').hidden=true;
@@ -1080,7 +1157,7 @@ document.addEventListener('input',e=>{
  const i=+e.target.dataset.range,n=+e.target.value;
  st.cost[st.econ][i]=n;
  if(st.econ&&[0,1,4].includes(i))st.cost[3-st.econ][i]=n;
- $('out'+i).textContent=i===0?nf(n):i===4?n+' %':amount(n);$('econResult').innerHTML=econResult()
+ $('out'+i).textContent=i===0?nf(n):i===4?n+' %':amount(n);$('econResult').innerHTML=econResult();fitScene()
 });
 document.addEventListener('pointerdown',e=>{if(auto&&e.target.closest('#viewer,select,input'))setAuto(false)});
 let previous=0;
