@@ -45,11 +45,6 @@ let mode=modes.includes(hashParams().get('demo'))?hashParams().get('demo'):'summ
 const fmt=(x,n=1)=>x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n});
 const percent=(n,d)=>fmt(n*100/d,1)+' %';
 const fmtClass=(j)=>school?['5 «А»','7 «Б»','9 «В»'][j]:['Б-11','Б-21','Б-31'][j];
-const prompts=()=>({
- summary:'Покажи посещаемость по '+(school?'классам':'группам')+' и выдели тех, у кого она ниже '+tracker.limit+' %.',
- tickets:'Собери заявки на ремонт по '+(school?'кабинетам':'аудиториям')+' и покажи их статус.',
- math:school?'Подготовь тренажёр по уравнениям с проверкой ответов.':'Сделай тренажёр по производным с проверкой ответов.'
-});
 const mkTracker=()=>({limit:90,period:0,days:school?[[[29,30],[26,28],[24,28]],[[28,30],[24,28],[27,28]]]:[[[24,26],[28,29],[21,25]],[[26,26],[22,29],[23,25]]]});
 const startTickets=()=>[{'room':'305',title:'Не печатает принтер',phase:0},{'room':'214',title:'Настроить проектор',phase:1},{'room':'108',title:'Заменить картридж',phase:2}];
 const states=['Новая','В работе','Готово'];
@@ -64,25 +59,9 @@ const bank=()=>school?[
 function resetMath(){math={index:0,done:false,mistakes:0,wrong:false}}
 resetMath();
 function tally(){let day=tracker.days[tracker.period],n=0,z=0;day.forEach(([a,b])=>{n+=a;z+=b});return {day,n,z,low:day.flatMap(([a,b],j)=>a*100/b<tracker.limit?[fmtClass(j)]:[])}}
-function preview(){
- const body=$('#preview-body');
- let data='',title='',value='';
- if(mode==='summary'){
-  const {day,n,z}=tally();title=tracker.period?'Посещаемость вчера':'Посещаемость сегодня';value=percent(n,z);
-  data=day.map(([a,b],j)=>'<div class="hero-lines"><span>'+fmtClass(j)+'</span><i style="--pct:'+(a*100/b)+'%;--color:'+(a*100/b<tracker.limit?'#cc5068':'#21989d')+'"></i><b>'+Math.round(a*100/b)+' %</b></div>').join('')
- }else if(mode==='tickets'){
-  title='Открытые заявки';value=tickets.filter(t=>t.phase<2).length;
-  data=states.map((s,j)=>{let n=tickets.filter(t=>t.phase===j).length;return '<div class="hero-lines"><span style="width:76px">'+s+'</span><i style="--pct:'+(n/tickets.length*100)+'%;--color:'+['#cc5068','#218e98','#66b588'][j]+'"></i><b>'+n+'</b></div>'}).join('')
- }else{
-  title=school?'Уравнения':'Производные';value=(math.index+(math.done?1:0))+' из 5';
-  data=bank()[level].slice(0,3).map((question,j)=>'<div class="hero-ex"><b>'+question[0]+'</b><span>'+(j<math.index+Number(math.done)?'Решено ✓':(j===math.index?'Решить →':'Задача '+(j+1)))+'</span></div>').join('')
- }
- body.innerHTML='<div class="data-head"><span>'+title+'</span><b>'+value+'</b></div>'+data;
- $('#prompt-text').textContent=prompts()[mode];
-}
 function audience(){
  $$('[data-audience]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.audience==='school')===school)));
- $('#lead').textContent=school?'Сводка для директора, журнал заявок или тренажёр для урока. Выберите пример и настройте его под свою школу.':'Сводка для деканата, заявки по аудиториям или тренажёр для семинара. Выберите пример и настройте его под свой вуз.';
+ $('#lead').textContent=school?'Сводку для директора, журнал заявок или тренажёр для урока? Выберите пример и измените данные.':'Сводку для деканата, журнал заявок или тренажёр для семинара? Выберите пример и измените данные.';
  $('#pick-txt').textContent=school?'Возьмите один отчёт, который коллеги готовят вручную. Определите, что директор должен увидеть на планёрке.':'Возьмите один отчёт, который сотрудники деканата готовят вручную. Определите, что нужно увидеть на совещании.';
  $('#contact-h').innerHTML=school?'Что покажем<br>вашей школе?':'Что покажем<br>вашему вузу?'
 }
@@ -132,7 +111,7 @@ function summary(){
    $$('button',row).forEach(btn=>{btn.disabled=btn.dataset.incr==='1'?a>=b:a<=0});
   });
   $('#verdict').textContent=low.length?'Ниже '+tracker.limit+' % — '+low.join(', ')+'. Уточните причину пропусков.':'Посещаемость '+(school?'во всех классах':'во всех группах')+' не ниже '+tracker.limit+' %.';
-  preview();if($('#topic').value==='summary')refreshBrief()
+  if($('#topic').value==='summary')refreshBrief()
  }
  $('#limit').onchange=e=>{tracker.limit=Number(e.target.value);recalc()};
  $('#when').onchange=e=>{tracker.period=Number(e.target.value);recalc()};
@@ -146,7 +125,6 @@ function ticketDemo(){
   const left=tickets.filter(t=>t.phase!==2).length;
   $('#playground').innerHTML='<div class="lab-head"><h3>Заявки на ремонт</h3><span class="tag">Открыто '+left+' из '+tickets.length+'</span></div>'+tickets.map((t,j)=>'<div class="task"><span>'+esc(t.title)+'<small>'+(school?'Кабинет ':'Аудитория ')+esc(t.room)+'</small></span><span class="tag ph'+t.phase+'">'+states[t.phase]+'</span><button data-phase="'+j+'" aria-label="'+esc(t.title)+', '+t.room+'. '+(t.phase===2?'Открыть заново':t.phase?'Завершить':'Взять в работу')+'">'+icon(['arrow','check','again'][t.phase])+'</button></div>').join('')+'<div class="ticket-foot"><span>В работе '+tickets.filter(t=>t.phase===1).length+'</span><span>Завершено '+(tickets.length-left)+'</span></div>';
   $$('[data-phase]').forEach(b=>b.onclick=()=>{let j=Number(b.dataset.phase);let t=tickets[j];t.phase=(t.phase+1)%3;list();$$('[data-phase]')[j].focus({preventScroll:true});$('.status').textContent=t.title+' · '+states[t.phase]});
-  preview()
  }
  $('#new-ticket').onsubmit=e=>{e.preventDefault();const title=$('#issue').value,room=$('#room').value;
  if(tickets.some(t=>t.phase<2&&t.room===room&&t.title===title)){$('.status').textContent='Эта заявка уже открыта.';return}
@@ -166,12 +144,12 @@ function mathDemo(){
   $('.exercise').onsubmit=e=>{e.preventDefault();if(math.done)return;let val=$('#solution').value.trim();if(!val||!/^[-+]?\d+$/.test(val)){fb.classList.add('bad');fb.textContent='Введите целое число.';return}
    if(Number(val)!==answer){if(!math.wrong)math.mistakes++;math.wrong=true;fb.classList.add('bad');fb.textContent='Попробуйте ещё раз или откройте подсказку.';$('#solution').select();return}
    math.done=true;draw();$('#next-q').focus({preventScroll:true})};
-  preview()
  }
  draw()
 }
 function render(){
  $$('[data-example]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.example===mode)));
+ $('#lab').dataset.mode=mode;
  $('#topic').value=mode;
  if(mode==='summary')summary();if(mode==='tickets')ticketDemo();if(mode==='math')mathDemo();
  refreshBrief()
@@ -201,15 +179,19 @@ function choose(k,start=false){
  if(!Object.hasOwn(movies,k))return;
  vid.pause();current=k;
  const [title,role,duration,cover,desc,transcript]=movies[k];
- vid.poster=poster(k);vid.setAttribute('aria-label',title);vid.src=src(k);vid.controls=false;vid.load();play.hidden=false;
+ vid.poster=poster(k);vid.setAttribute('aria-label',title);vid.controls=false;play.hidden=false;
  $('#movie-title').textContent=title;$('#movie-text').textContent=desc;$('#transcript p').textContent=transcript;$('#transcript').open=false;
  $$('#chapters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.clip===k)));
- if(start){vid.controls=true;play.hidden=true;startPlayer(vid)}
+ if(start){launchChapter()}
 }
 list.innerHTML=Object.entries(movies).filter(([id])=>id!=='infohub').map(([id,[title,role,dur,cover]])=>'<button data-clip="'+id+'" aria-pressed="false"><img loading="lazy" src="'+poster(cover)+'" width="160" height="90" alt=""><span>'+title+'<small>'+role+'</small></span><b>'+dur+'</b></button>').join('');
 const reduction=window.matchMedia('(prefers-reduced-motion:reduce)');
 $$('[data-clip]').forEach(btn=>btn.onclick=()=>{choose(btn.dataset.clip,true);if(innerWidth<=760)$('#screen').scrollIntoView({block:'center',behavior:reduction.matches?'instant':'smooth'})});
-play.onclick=()=>{vid.controls=true;play.hidden=true;startPlayer(vid)};
+function launchChapter(){
+ if(vid.dataset.clip!==current){vid.src=src(current);vid.dataset.clip=current}
+ vid.controls=true;play.hidden=true;startPlayer(vid)
+}
+play.onclick=launchChapter;
 vid.addEventListener('ended',()=>{play.hidden=false;vid.controls=false});
 vid.addEventListener('play',()=>{play.hidden=true;vid.controls=true});
 vid.addEventListener('error',()=>{play.hidden=true;$('#movie-text').innerHTML='Видео недоступно в плеере. <a class="link" href="'+src(current)+'" download>Скачать MP4</a>'});
@@ -228,7 +210,7 @@ $('#large').onclick=()=>big(current,true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-movie]');if(b)big(b.dataset.movie)});
 $('#close').onclick=()=>film.close();
 film.addEventListener('click',e=>{if(e.target!==film)return;const r=film.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)film.close()});
-film.addEventListener('close',()=>{feature.pause();if(feature.dataset.key===current&&feature.currentTime>0&&!feature.ended){vid.currentTime=feature.currentTime;vid.controls=true;play.hidden=true}feature.removeAttribute('src');feature.load()});
+film.addEventListener('close',()=>{feature.pause();if(feature.dataset.key===current&&feature.currentTime>0&&!feature.ended){if(vid.dataset.clip!==current){vid.src=src(current);vid.dataset.clip=current}vid.currentTime=feature.currentTime;vid.controls=true;play.hidden=true}feature.removeAttribute('src');feature.load()});
 if('IntersectionObserver' in window)new IntersectionObserver(items=>items.forEach(e=>{if(!e.isIntersecting&&document.pictureInPictureElement!==vid&&!document.fullscreenElement)vid.pause()})).observe(vid);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.pictureInPictureElement){vid.pause();feature.pause()}});
 choose(current);
