@@ -4,7 +4,9 @@
 
 ## Просмотр
 
-Откройте index.html в современном браузере. Для размещения на GitHub Pages используется корень ветки main. Адрес проекта после публикации — https://altersam.github.io/probe/.
+[Открыть презентацию](https://altersam.github.io/probe/) · [Примеры](https://altersam.github.io/probe/#demo) · [Видео](https://altersam.github.io/probe/#video)
+
+Локально откройте `index.html` в современном браузере. Исходники находятся в `main`. GitHub Pages публикует корень ветки `gh-pages`. После изменений в `main` обновите `gh-pages` до проверенного коммита, чтобы новая версия появилась на сайте.
 
 ## Содержимое
 
