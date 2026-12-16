@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,p,form,figure{margin:0}
 body{overflow-x:hidden}
-html{scroll-padding-top:var(--head);overflow-anchor:none}
+html{scrollbar-gutter:stable;scroll-padding-top:var(--head);overflow-anchor:none}
 a,button,input,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,a,summary{cursor:pointer;color:inherit;text-decoration:none}
 button,kbd{font:inherit}
@@ -25,7 +25,7 @@ button[hidden],[hidden]{display:none!important}
 :disabled{cursor:default}
 strong,b{font-weight:800}
 .ico{display:inline-block;width:1.26em;height:1.26em;flex:none;vertical-align:-.22em}
-.sr{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(100%)}
+.sr{position:fixed;left:0;top:0;overflow:hidden;width:1px;height:1px;clip-path:inset(100%)}
 #top{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:clamp(14px,1.7vw,32px);height:var(--head);background:#fffefaef;padding:0 var(--edge);border-bottom:1px solid #3e613727;box-shadow:0 2px 8px #2b3f2a04;backdrop-filter:blur(15px)}
 .brand,.plain,#controls,#status,.kicker,.verdict,.next,.revise,.read,.hint,.demoAction,.roadNote,.signal,.total span,.found span,.pending button{display:inline-flex;align-items:center}
 .brand{font-weight:800;font-size:clamp(21px,1.83vw,36px);letter-spacing:-.06em;gap:.45em;line-height:1}
@@ -43,7 +43,7 @@ strong,b{font-weight:800}
 #route{position:relative;isolation:isolate;overflow:clip;min-height:var(--mapH);background:#e5efdc}
 #route:before,#route:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-3}
 #route:before{background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTYwMCAxMDgwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KPGRlZnM+CiA8cGF0dGVybiBpZD0iZG90cyIgd2lkdGg9IjM4IiBoZWlnaHQ9IjM4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSI3IiBjeT0iNyIgcj0iMS4xNSIgZmlsbD0iIzcwOWU4NCIgb3BhY2l0eT0iLjE4Ii8+PC9wYXR0ZXJuPgogPHBhdHRlcm4gaWQ9InJpcHBsZSIgd2lkdGg9IjEyNiIgaGVpZ2h0PSIxMjkiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik02IDIyaDE5bTQgMGg1bTI5IDY0aDI1bS0xMyA2aDIxIiBzdHJva2U9IiNmZGZmZmEiIHN0cm9rZS13aWR0aD0iMi42IiBvcGFjaXR5PSIuNTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvcGF0dGVybj4KIDxnIGlkPSJ0cmVlIj48ZWxsaXBzZSBjeD0iOSIgY3k9IjE1IiByeD0iMjEiIHJ5PSI5IiBmaWxsPSIjMzc3NjNjIiBvcGFjaXR5PSIuMTQiLz48cGF0aCBkPSJNMCA0djEzIiBzdHJva2U9IiM4ZTczNDkiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTS0xNyAxUS0yMS05LTUtMzVRMS00NCA3LTM0UTI2IDIgMTQgN1EtMiAxNy0xNyAxIiBmaWxsPSIjNTVhMTcwIi8+PHBhdGggZD0iTS0xNiAwcS00LTEwIDExLTM1cTUtNyA5LTRxMTQgMzQgMSA0MHEtMTIgNS0yMS0xIiBmaWxsPSIjODFjNDgzIi8+PHBhdGggZD0iTS0xMC0xMlEtNS0yOS0yLTI5IiBmaWxsPSJub25lIiBzdHJva2U9IiNjM2U4YTEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogPGcgaWQ9InRhbGwiPjxlbGxpcHNlIGN4PSIxMSIgY3k9IjE1IiByeD0iMjEiIHJ5PSI5IiBmaWxsPSIjMzc3NjNjIiBvcGFjaXR5PSIuMTMiLz48cGF0aCBkPSJNMCAwdjE4IiBzdHJva2U9IiM5NjZiNDIiIHN0cm9rZS13aWR0aD0iNyIvPjxwYXRoIGQ9Ik0tMjAgMUwwLTU2IDIwIDFRMCAyMi0yMCAxIiBmaWxsPSIjNDM4ZTY4Ii8+PHBhdGggZD0iTS0xOCAyTDAtNTYgMyA4US00IDEyLTE4IDIiIGZpbGw9IiM3OGI4NzUiLz48cGF0aCBkPSJNLTE2LTE2TDAtNTYgMTUtMTZRMS0yLTE2LTE2IiBmaWxsPSIjNzJiNjc4Ii8+PHBhdGggZD0iTS0xNi0xNkwwLTU2IDItOVEtNS04LTE2LTE2IiBmaWxsPSIjOTdkMThhIi8+PC9nPgogPGcgaWQ9Imdyb3ZlIj48dXNlIHhsaW5rOmhyZWY9IiN0cmVlIiB4PSIxMSIgeT0iLTI1Ii8+PHVzZSB4bGluazpocmVmPSIjdGFsbCIgeD0iNDQiIHk9Ii0xMSIvPjx1c2UgeGxpbms6aHJlZj0iI3RyZWUiIHg9Ii0xNCIgeT0iMTIiLz48dXNlIHhsaW5rOmhyZWY9IiN0YWxsIiB5PSIyNiIgeD0iMjAiLz48L2c+CiA8ZyBpZD0ic2hydWIiPjxlbGxpcHNlIHJ4PSIyMyIgcnk9IjciIGZpbGw9IiM2ODkzNDkiIG9wYWNpdHk9Ii4xNSIvPjxjaXJjbGUgY3g9Ii0xMSIgY3k9Ii02IiByPSI5IiBmaWxsPSIjOWVjZTgzIi8+PGNpcmNsZSBjeT0iLTEyIiByPSIxMiIgZmlsbD0iI2I2ZDk4OSIvPjxjaXJjbGUgY3g9IjExIiBjeT0iLTYiIHI9IjgiIGZpbGw9IiM3ZGI1NzYiLz48L2c+CiA8ZyBpZD0iZ3Jhc3MiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhmYmI3MiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0wIDRsLTMtNm0xMCA1IDEtN200IDggMy00Ii8+PGNpcmNsZSBjeD0iMjQiIGN5PSItNyIgcj0iMiIgZmlsbD0iI2YzYjM1YiIgc3Ryb2tlPSIjZmZmOWNkIiBzdHJva2Utd2lkdGg9IjQiLz48L2c+CiA8cGF0aCBpZD0id2F0ZXIiIGQ9Ik0xNDI2IC00Yy00IDEzOCAxNzggMTg0IDEzNiAzNDFzLTE3OSAxNTgtMTk5IDMyMCA4OCAyNjkgNjMgNDI3Ii8+CiA8cGF0aCBpZD0iZm9vdCIgZD0iTTE2MjAgMTU2QzEzMjUgMjQ3IDE1MTggNDE3IDEyOTQgNDY5UzkzMiA0MDUgODQxIDY1MyA1NDggNzUzIDM1OCA4NTcgMzU1IDEwMTEgMTAzIDExMDBNLTY3IDMzMFExNjkgMjk2IDE5OCA0NzhULTQ0IDU4OU04IDg2N3E4MC02NSAyMjctMTUiLz4KIDxnIGlkPSJjbG91ZCI+PHBhdGggZmlsbD0iI2ZmZmRmMyIgZD0iTS00OSAxNFEtNjktOC0zOC0xMVEtMTUtNTcgMTItMjJRNDMtMzIgNDQtNVE2Ni0yIDUxIDE1UTI5IDIzLTQ5IDE0Ii8+PC9nPgogPGcgaWQ9ImhvdXNlIj4KICA8ZWxsaXBzZSBjeD0iMjUiIGN5PSIzMyIgcng9IjU5IiByeT0iMTkiIGZpbGw9IiM2NDkwNjciIG9wYWNpdHk9Ii4xOSIvPgogIDxwYXRoIGQ9Ik0tMzAgN1YzOUwxOCA1M1YxNyIgZmlsbD0iI2ZmZjBkNiIvPjxwYXRoIGQ9Ik0xOCA1M0w1OSAzMlYtM0wxOCAxMyIgZmlsbD0iI2UxYzQ5YiIvPgogIDxwYXRoIGQ9Ik0tMzggNkwxLTE2IDQzLTYgMTcgMjNaIiBmaWxsPSIjZTE5MjU1Ii8+PHBhdGggZD0iTS0zOCA2TC0xNC0yMCAzNi05IDE3IDIzWiIgZmlsbD0iI2Y3YWQ1YyIvPjxwYXRoIGQ9Ik0tMTQtMjBMMjAtMzYgNDUtMTkgMzYtOVoiIGZpbGw9IiNlNjkwNGIiLz4KICA8cGF0aCBkPSJNLTE0LTIwTDIxLTM5IDY5LTI1IDM2LThaIiBmaWxsPSIjZmZiZjY5Ii8+PHBhdGggZD0iTTE4IDIzTDM3LTcgNTkgMSA1OSA3WiIgZmlsbD0iI2ZmZjJjZiIvPgogIDxwYXRoIGQ9Ik0xNSAyNEwzNy05IDY0IDEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2NmNzk0NSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMzIgNDZWMjNMNDQgMThWNDBaIiBmaWxsPSIjN2M5ODgxIi8+PHBhdGggZD0iTS0yMiAxNnYxM2wxMSAzVjE5Wk0tMiAyMXYxM0w5IDM3VjI0WiIgZmlsbD0iIzdmYWVhZSIvPgogPC9nPgo8L2RlZnM+CjxwYXRoIGZpbGw9IiNlM2YwZDciIGQ9Ik0wIDBoMTYwMHYxMDgwSDB6Ii8+CjxwYXRoIGQ9Ik0wIDBoNDU4cS0xMDkgODktMTc3IDIwOVQwIDM4MlogTTAgNzM2UTEwMyA1NzIgMzA1IDcwMUM0MjkgNzgzIDI5MyA5MjcgNDg2IDEwODBIMFpNMTYwMCAxMDgwaC0zNzFxLTE5LTIwNyAxMzktMjQ2VDE2MDAgNTcxWk0xNjAwIDBIMTIwOEMxMTM3IDEzMyAxMzc5IDMwMSAxNjAwIDI2NVoiIGZpbGw9IiNkMmU4YzEiLz4KPHBhdGggZD0iTTAgMGgyODBRMTk5IDI1NCAwIDIxOVpNMCA4MzZxMTQyLTE0MCAyOTggMjQ0SDBaTTE2MDAgMTA4MGgtMjgwcTIzNC0xOTcgMjgwLTMyOVoiIGZpbGw9IiNiYmRjYWYiIG9wYWNpdHk9Ii42MiIvPgo8cGF0aCBkPSJNMCAwaDE2MDB2MTA4MEgweiIgZmlsbD0idXJsKCNkb3RzKSIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogPHBhdGggZD0iTS0yMCA3NTlxMTg5LTE2NiAzMDkgMTF0MTY2IDMzME0tMzAgNzkwcTE4OS0xNjYgMzAwIDExdDE1NSAzMzBNLTQwIDgyMXExODktMTY2IDI4MCAxMXQxNTUgMzMwTTEyNjAtNXExMjUgMjU1IDM2MCAyMThNMTI5MC01cTEyNSAyMjggMzQwIDE4N00xMzIwLTVxMTI1IDIwMSAzMjAgMTU2IiBzdHJva2U9IiM4MGIyODciIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjE5Ii8+CiA8dXNlIHhsaW5rOmhyZWY9IiNmb290IiBzdHJva2U9IiNmOGYyZDkiIHN0cm9rZS13aWR0aD0iMTYiLz4KIDx1c2UgeGxpbms6aHJlZj0iI2Zvb3QiIHN0cm9rZT0iI2RiYzhhNyIgc3Ryb2tlLWRhc2hhcnJheT0iMyA5IiBzdHJva2Utd2lkdGg9IjMuNSIvPgogPHVzZSB4bGluazpocmVmPSIjd2F0ZXIiIHN0cm9rZT0iI2Y1ZjVkNiIgc3Ryb2tlLXdpZHRoPSIxMTgiLz4KIDx1c2UgeGxpbms6aHJlZj0iI3dhdGVyIiBzdHJva2U9IiM5MmQ3ZDQiIHN0cm9rZS13aWR0aD0iMTAzIi8+CiA8dXNlIHhsaW5rOmhyZWY9IiN3YXRlciIgc3Ryb2tlPSIjYmNlOWRjIiBzdHJva2Utd2lkdGg9Ijk1Ii8+CiA8dXNlIHhsaW5rOmhyZWY9IiN3YXRlciIgc3Ryb2tlPSJ1cmwoI3JpcHBsZSkiIHN0cm9rZS13aWR0aD0iOTAiLz4KPC9nPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDk4IDQ1Mykgcm90YXRlKDM0KSI+CjxyZWN0IHg9Ii03NiIgeT0iLTE5IiB3aWR0aD0iMTUzIiBoZWlnaHQ9IjQ0IiByeD0iNiIgZmlsbD0iIzUwODY4MCIgb3BhY2l0eT0iLjIyIi8+CjxwYXRoIGQ9Ik0tNzYtMTdINzZWMTdILTc2WiIgZmlsbD0iI2ViYmI4MiIvPjxwYXRoIGQ9Ik0tNzItMTVINzQiIHN0cm9rZT0iI2I1ODk2MCIgc3Ryb2tlLXdpZHRoPSIzMyIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMyIgb3BhY2l0eT0iLjY1Ii8+CjxwYXRoIGQ9Ik0tNzYgMTZINzZNLTc2LTE2SDc2IiBzdHJva2U9IiNhZjgzNWMiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjwvZz4KPHVzZSB4bGluazpocmVmPSIjZ3JvdmUiIHg9IjcyIiB5PSIxMjgiLz48dXNlIHhsaW5rOmhyZWY9IiNzaHJ1YiIgeD0iMzI4IiB5PSI3MiIvPjx1c2UgeGxpbms6aHJlZj0iI2dyYXNzIiB4PSI4MiIgeT0iMjI3Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI3RyZWUiIHg9IjI2MyIgeT0iMjE4Ii8+PHVzZSB4bGluazpocmVmPSIjdGFsbCIgeD0iMzAyIiB5PSIyNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNzaHJ1YiIgeD0iMjcwIiB5PSIyNTMiLz4KPHVzZSB4bGluazpocmVmPSIjZ3Jhc3MiIHg9IjM5MSIgeT0iMjAwIi8+PHVzZSB4bGluazpocmVmPSIjZ3Jhc3MiIHg9IjM0NSIgeT0iNDg4Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI2hvdXNlIiB4PSIxMzM1IiB5PSIxNTIiLz48dXNlIHhsaW5rOmhyZWY9IiN0cmVlIiB4PSIxMjk3IiB5PSIxNzkiLz48dXNlIHhsaW5rOmhyZWY9IiN0YWxsIiB4PSIxNDE2IiB5PSIxNDMiLz48dXNlIHhsaW5rOmhyZWY9IiNzaHJ1YiIgeD0iMTM4NiIgeT0iMjE4Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI2dyb3ZlIiB4PSIxMzI0IiB5PSIzNzciLz48dXNlIHhsaW5rOmhyZWY9IiNncmFzcyIgeD0iMTI1OSIgeT0iNDIyIi8+Cjx1c2UgeGxpbms6aHJlZj0iI3NocnViIiB4PSIxNTY1IiB5PSI1MTciLz48dXNlIHhsaW5rOmhyZWY9IiNncm92ZSIgeD0iMTQ4OSIgeT0iNjk4Ii8+Cjx1c2UgeGxpbms6aHJlZj0iI3RyZWUiIHg9IjE1NjkiIHk9Ijg0MiIvPjx1c2UgeGxpbms6aHJlZj0iI3RyZWUiIHg9IjEyNDYiIHk9Ijg3NyIvPgo8dXNlIHhsaW5rOmhyZWY9IiNncmFzcyIgeD0iMTU0MyIgeT0iOTQ2Ii8+PHVzZSB4bGluazpocmVmPSIjc2hydWIiIHg9IjEyODMiIHk9Ijk1MyIvPgo8dXNlIHhsaW5rOmhyZWY9IiNncm92ZSIgeD0iMTQxIiB5PSI0OTkiLz48dXNlIHhsaW5rOmhyZWY9IiNncmFzcyIgeD0iNTQiIHk9IjY1NCIvPgo8dXNlIHhsaW5rOmhyZWY9IiN0YWxsIiB4PSIxMTUiIHk9Ijc5NSIvPjx1c2UgeGxpbms6aHJlZj0iI2hvdXNlIiB4PSI1OCIgeT0iODExIi8+PHVzZSB4bGluazpocmVmPSIjdHJlZSIgeD0iMzEiIHk9Ijg1NSIvPgo8dXNlIHhsaW5rOmhyZWY9IiNncm92ZSIgeD0iMjQ0IiB5PSI5ODciLz48dXNlIHhsaW5rOmhyZWY9IiNncmFzcyIgeD0iMTIwIiB5PSI5NTUiLz4KPHVzZSB4bGluazpocmVmPSIjdHJlZSIgeD0iMTU0OSIgeT0iMTA1MSIvPjx1c2UgeGxpbms6aHJlZj0iI3NocnViIiB4PSIxNTE1IiB5PSIxMDYyIi8+Cjx1c2UgeGxpbms6aHJlZj0iI2Nsb3VkIiB4PSIxMTczIiB5PSIxMjciIG9wYWNpdHk9Ii42OCIvPjx1c2UgeGxpbms6aHJlZj0iI2Nsb3VkIiB4PSIxMzMiIHk9IjY3MiIgb3BhY2l0eT0iLjY1Ii8+Cjwvc3ZnPgo=") center top/100% var(--mapH) repeat-y;opacity:.94}
-#route:after{z-index:-2;background:radial-gradient(ellipse 42% 52% at 50% 12%,#fdfcf1f2 0%,#f9fbefe3 35%,#f6fbf000 100%),linear-gradient(90deg,transparent 4%,#f7f9ec77 25%,#f7faecaa 50%,#f9fbf055 75%,transparent 99%);background-size:100% var(--mapH)}
+#route:after{z-index:-2;background:radial-gradient(ellipse 42% 45% at 50% 12%,#fdfcf1f2 0%,#f9fbefe3 35%,#f6fbf000 100%),linear-gradient(90deg,transparent 4%,#f7f9ec77 25%,#f7faecaa 50%,#f9fbf055 75%,transparent 99%);background-size:100% var(--mapH);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 85%,transparent);mask-size:100% var(--mapH)}
 .turn{position:relative;isolation:isolate}
 .map{position:absolute;inset:0;z-index:0;overflow:visible;pointer-events:none}
 .map path{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -64,21 +64,21 @@ h1{font-size:clamp(31px,min(3.84vw,5.9svh),92px);margin:.26em auto 0}
 h1 em{font-style:normal;color:var(--teal)}
 .lead p{color:#395451;font-weight:600;letter-spacing:-.012em;font-size:clamp(16px,min(1.51vw,2.3svh),28px);line-height:1.41;text-wrap:balance;margin:.72em auto 0;max-width:39em}
 .pic{display:block;aspect-ratio:1;flex:none;position:relative;pointer-events:none}
-.pic:before{content:'';position:absolute;inset:0;background-image:url(icons.webp);background-repeat:no-repeat;background-size:400% 400%;background-position:var(--cx) var(--cy);clip-path:inset(1% 1.8% 2% 1.7% round 8%);filter:drop-shadow(0 5px 4px #163c3418)}
+.pic:before{content:'';position:absolute;inset:0;background-image:url(icons.webp);background-repeat:no-repeat;background-size:400% 400%;background-position:var(--cx) var(--cy);clip-path:inset(1.8% 2.1% 2.5% 2% round 9%);filter:drop-shadow(0 5px 4px #163c3418)}
 .pic.token:before{background-image:url(tokens.webp);background-size:300% 300%;clip-path:inset(0 1.7% 1.8% 1.7% round 9%)}
 .van{position:absolute;width:clamp(64px,min(6.75vw,10.2svh),115px);aspect-ratio:1;translate:-50% -53%;z-index:5;pointer-events:none;filter:drop-shadow(0 5px 2px #153d4252);will-change:top,left}
 .van .pic{width:100%;animation:bob 3s ease-in-out infinite}
-.van span{font-size:clamp(10px,min(.85vw,1.42svh),16px);font-weight:850;letter-spacing:.02em;position:absolute;bottom:-.78em;left:50%;transform:translateX(-50%);white-space:nowrap;background:#123e42;color:#fffefa;padding:.19em .7em;border:1.5px solid white;border-radius:24px}
+.van>span:last-child{font-size:clamp(10px,min(.85vw,1.42svh),16px);font-weight:850;letter-spacing:.02em;position:absolute;bottom:-.78em;left:50%;transform:translateX(-50%);white-space:nowrap;background:#123e42;color:#fffefa;padding:.19em .7em;border:1.5px solid white;border-radius:24px}
 @keyframes bob{50%{transform:translateY(-3%)}}
 .lanes{position:absolute;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,90px);width:min(77%,1480px);left:50%;transform:translateX(-50%);height:26.5%;top:61%}
-.choice{--outline:#c1d5c9;position:relative;display:flex;align-items:center;justify-content:center;padding:clamp(38px,6.6svh,72px) 6.4% 1.18em;border-radius:clamp(24px,2.15vw,44px);border:2px solid #fff;box-shadow:0 5px 0 var(--outline),0 8px 0 #41735619,0 15px 26px #29533621;background:linear-gradient(#fffefa,#fffcf4);font-size:clamp(18px,min(1.69vw,2.72svh),37px);letter-spacing:-.035em;font-weight:800;line-height:1.17;transition:box-shadow .25s ease,transform .28s ease,border .24s;pointer-events:auto}
+.choice{--outline:#c1d5c9;position:relative;display:flex;align-items:center;justify-content:center;padding:clamp(38px,6.6svh,72px) 6.4% 1.18em;border-radius:clamp(24px,2.15vw,44px);border:2px solid #fff;box-shadow:0 5px 0 var(--outline),0 8px 0 #41735619,0 15px 26px #29533621;background:linear-gradient(#fffefa,#fffcf4);font-size:clamp(16px,min(1.69vw,2.6svh),34px);letter-spacing:-.035em;font-weight:800;line-height:1.17;transition:box-shadow .25s ease,transform .28s ease,border .24s;pointer-events:auto}
 .choice.opt0{--h:#305fab;--l:#eaf1ff;--outline:#b5c8de}
 .choice.opt1{--h:#047869;--l:#def5ec;--outline:#aacebd}
 .choice.opt2{--h:#99570b;--l:#fff2d6;--outline:#dfc89f}
-.optLabel{text-wrap:balance;max-width:100%;position:relative;top:8%;overflow-wrap:break-word}
-.choice .pic{position:absolute;width:min(51%,15.8svh,209px);top:7%;transform:translateY(-50%);transition:transform .32s ease;filter:drop-shadow(0 11px 6px #26352a14)}
+.optLabel{text-wrap:balance;max-width:100%;position:absolute;top:57%;transform:translateY(-50%);width:90%;overflow-wrap:break-word}
+.choice .pic{position:absolute;width:min(49%,15.4svh,209px);top:5%;transform:translateY(-50%);transition:transform .32s ease;filter:drop-shadow(0 11px 6px #26352a14)}
 .choice kbd{position:absolute;top:9%;left:6.4%;display:grid;place-items:center;width:1.94em;height:1.94em;background:var(--l);border-radius:.64em;font-size:.62em;font-weight:850;letter-spacing:0;color:var(--h)}
-.circle{background:var(--l);color:var(--h);height:1.57em;width:1.57em;display:grid;place-items:center;position:absolute;bottom:8.7%;border-radius:50%;transition:background .22s,color .22s}
+.circle{background:var(--l);color:var(--h);height:1.57em;width:1.57em;display:grid;place-items:center;position:absolute;bottom:6.7%;border-radius:50%;transition:background .22s,color .22s}
 .circle .ico{width:.9em;height:.9em;stroke-width:2.65}
 @media(hover:hover){
  .choice:hover,.choice.emphasis{transform:translateY(-7px);border-color:var(--h);box-shadow:0 6px 0 var(--outline),0 21px 38px #20433530}
@@ -201,11 +201,11 @@ table{width:100%;border-collapse:collapse;font-size:.83em;line-height:1.36}
 td,th{padding:.68em;text-align:left;border-bottom:1px solid #e8e8df}
 th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#ffe5d9}
 @media(min-width:761px) and (max-width:1070px){
- .lead{width:76%;left:12%}.lanes{width:84%;gap:2.1vw;height:25%}.choice{padding-left:5%;padding-right:5%}.choice .pic{width:min(58%,14.8svh)}
+ .lead{width:76%;left:12%}.lanes{width:84%;gap:2.1vw;height:25%}.choice{padding-left:5%;padding-right:5%}.choice{font-size:clamp(15px,min(1.8vw,2.6svh),18px)}.choice .pic{width:min(51%,14.8svh)}
  .explain{gap:1.25em;grid-template-columns:1.22fr 1fr;padding:2.6vw}.after{padding-left:15vw;padding-right:2.6vw}
  .explain h2{font-size:28px}.sample{font-size:.83em;padding:1.1em}
 }
-@media(min-width:761px) and (max-height:710px){.lead{top:5.2%}.home .lead{top:8%}.lead p{margin-top:.52em}.choice{font-size:clamp(17px,1.56vw,20px)}.kicker{font-size:12px}.choice .pic{width:min(50%,16.4svh)}.van{width:64px}}
+@media(min-width:761px) and (max-height:710px){.lead{top:5.2%}.home .lead{top:8%}.lead p{margin-top:.52em}.choice{font-size:clamp(16px,min(1.56vw,2.6svh),18px)}.kicker{font-size:12px}.choice .pic{width:min(50%,16.4svh)}.van{width:64px}}
 @media(max-width:760px){
  :root{--head:60px;--edge:4.6vw;--mapH:max(668px,calc(100svh - var(--head)));--t:16px}
  .brand{font-size:20px;gap:.39em}#top{gap:0}
@@ -215,18 +215,18 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
  .plain{gap:.3em}
  #reset{min-width:34px;min-height:34px}
  #route:before{background-size:140% var(--mapH);background-position:76% 0}
- #route:after{background:linear-gradient(180deg,#f6f9eee6 3%,#f4f9edbd 23%,#f6fbf000 58%);background-size:100% var(--mapH)}
- .lead{top:5%;left:4%;width:92%}.home .lead{top:7%}
+ #route:after{background:linear-gradient(180deg,#f6f9eee6 3%,#f4f9edbd 23%,#f6fbf000 58%);mask-image:none;background-size:100% var(--mapH)}
+ .lead{top:4.3%;left:8.5%;width:86%}.home .lead{top:7%}
  .lead h1,.explain h2,.finishCard h2{font-size:clamp(27px,6.8vw,40px);line-height:1.12;margin-top:.29em}
  .home .lead h1{font-size:clamp(34px,8.4vw,50px);max-width:13.6em;line-height:1.05}
  .lead p{font-size:clamp(14.5px,3.8vw,18px);max-width:29em;line-height:1.38;margin-top:.75em}
  .kicker{font-size:11.5px}
- .van{width:60px}.van span{font-size:9.6px}
+ .van{width:60px}.van>span:last-child{font-size:9.6px}
  .lanes{width:73.5%;max-width:510px;left:auto;right:5.3%;height:48.6%;top:43.1%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(13px,2.25svh,24px);transform:none}
  .home .lanes{top:39.5%;height:50.8%}
  .choice{display:grid;grid-template-columns:28% 1fr min-content;gap:4.1%;align-items:center;padding:0 4.7% 0 2.8%;border-radius:21px;font-size:clamp(16px,4.2vw,22px);text-align:left;letter-spacing:-.027em}
  .choice .pic{position:relative;width:min(100%,10.8svh);left:0;top:auto;transform:none!important;grid-column:1}
- .choice .optLabel{top:0;text-wrap:pretty;line-height:1.2}
+ .choice .optLabel{position:relative;width:auto;transform:none;top:0;text-wrap:pretty;line-height:1.2}
  .choice .circle{position:relative;inset:auto;width:1.56em;height:1.56em;font-size:.86em;transform:rotate(-90deg)}
  .choice kbd{display:none}
  .hint,.roadNote{width:80%;bottom:2.1%;left:14%;font-size:12px;line-height:1.3;text-wrap:balance}
@@ -267,6 +267,21 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
 @media(min-width:761px){.turn:not(.done) .van{z-index:3}}
 @media(min-width:2400px){.lead p{font-size:1.55vw}}
 
+
+.pic.i6:before{clip-path:inset(3% 3% 3% 6% round 15%)}.pic.i8:before{clip-path:inset(5% 3% 3% 4% round 10%)}.pic.i5:before{clip-path:inset(5% 2% 4% 1.5% round 12%)}.pic.i10:before{clip-path:inset(4% 3% 1.5% 4% round 11%)}.pic.i15:before{clip-path:inset(4% 3% 1.5% 4% round 14%)}.map{clip-path:inset(0 -8px 0 -8px)}
+@media(min-width:761px){.turn:not(:first-child) .lead:before{content:'';position:absolute;inset:-40% -4% -28%;background:radial-gradient(ellipse at center,#fbfaf0c7,#fbfaf000 73%);z-index:-1}}
+@media(max-width:760px){.van.parked{translate:-37% -55%}.van.parked>span:last-child{left:58%}}
+
+.forkTest .graph{margin:0 auto .65em;display:block}
+.forkTest .graph *{transition:opacity .32s ease,stroke-dashoffset .6s ease}
+.forkTest:is([data-stage="0"],:not([data-stage])) .graph :is(path:nth-child(2),circle[fill="#4373c8"],text:nth-child(3)),
+.forkTest:not([data-stage="3"]) .graph :is(circle:nth-child(3),circle:nth-child(4),text:nth-child(2)){opacity:.16}
+.forkTest[data-stage="1"] .graph path:nth-child(2),.forkTest[data-stage="2"] .graph path:nth-child(2){animation:dash 2s linear infinite}
+.forkTest[data-stage="2"] .graph circle:nth-child(3){opacity:1;fill:#d78012}
+.forkTest[data-stage="3"] .graph path:nth-child(2){stroke-dasharray:none}
+@keyframes dash{to{stroke-dashoffset:-48}}
+@media(max-width:760px){.turn .map .touchlane{pointer-events:stroke}.turn .van.parked{width:37px}.turn .van.parked>span:last-child{font-size:7.8px}.home .lead{left:6.5%;width:88%}}
+@media(max-width:351px){.lead h1{font-size:25px}.home .lead h1{font-size:33px}}
 </style>
 </head>
 <body>
@@ -329,7 +344,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "fork",
   "answers": [
    {
-    "label": "Ответвить урок",
+    "label": "Создать ветку урока",
     "art": 5,
     "next": "edit",
     "headline": "У каждого своя версия",
@@ -602,7 +617,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "diff",
   "answers": [
    {
-    "label": "Отозвать и разослать исправление",
+    "label": "Отозвать и заменить",
     "art": 12,
     "next": "rights",
     "headline": "Нашлись зависимые копии",
@@ -660,7 +675,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Назначить всем одну лицензию",
+    "label": "Одна лицензия на всё",
     "art": 16,
     "next": "claim",
     "headline": "Издатель требует снять рисунок",
@@ -841,7 +856,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "mesh",
   "answers": [
    {
-    "label": "Переносить версии между школами",
+    "label": "Обмен версиями урока",
     "art": 16,
     "next": "education",
     "headline": "Появился проверяемый сценарий",
@@ -880,7 +895,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "mesh",
   "answers": [
    {
-    "label": "Вернуть правку в другую школу",
+    "label": "Вернуть правку автору",
     "art": 6,
     "next": "education",
     "headline": "Сравниваем весь цикл",
@@ -959,7 +974,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "mesh",
   "answers": [
    {
-    "label": "На подготовке у педагога",
+    "label": "При подготовке урока",
     "art": 2,
     "next": "release",
     "headline": "Проверяем работу редакции",
@@ -998,7 +1013,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "fork",
   "answers": [
    {
-    "label": "Предложить разницу и откат",
+    "label": "Показать правки и откат",
     "art": 7,
     "next": "open",
     "headline": "Учитель управляет выпуском",
@@ -1037,7 +1052,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "diff",
   "answers": [
    {
-    "label": "Закрепить 1.0 и создать ветку",
+    "label": "Сделать ветку от 1.0",
     "art": 5,
     "next": "open",
     "headline": "Появился вариант без датчика",
@@ -1118,7 +1133,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "license",
   "answers": [
    {
-    "label": "Открыть экспорт и продавать поддержку",
+    "label": "Продавать поддержку",
     "art": 7,
     "next": "pilot",
     "headline": "Команда отвечает за сопровождение",
@@ -1158,7 +1173,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "diff",
   "answers": [
    {
-    "label": "Чужую правку в новом выпуске",
+    "label": "Принятую правку коллеги",
     "art": 5,
     "next": "!library",
     "headline": "Круг замкнулся",
@@ -1336,7 +1351,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Ссылку на меняющийся код",
+    "label": "Ссылку на живой код",
     "art": 6,
     "next": "manual",
     "headline": "Проверяли одну версию, открылась другая",
@@ -1398,7 +1413,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "ai",
   "answers": [
    {
-    "label": "Схему и вымышленные строки",
+    "label": "Схему и тестовые строки",
     "art": 7,
     "next": "roles",
     "headline": "Файл остаётся в школе",
@@ -1407,7 +1422,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 0
    },
    {
-    "label": "Только местную модель",
+    "label": "Локальная модель",
     "art": 12,
     "next": "future",
     "headline": "Модель загрузили на стенд",
@@ -1416,7 +1431,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Весь файл в облаке",
+    "label": "Реальный файл в облаке",
     "art": 1,
     "next": "incident",
     "headline": "Файл увидел посторонний",
@@ -1633,7 +1648,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "clock",
   "answers": [
    {
-    "label": "Сразу сообщить и записать задержку",
+    "label": "Сообщить и учесть сбой",
     "art": 10,
     "next": "fines",
     "headline": "Реагирование продолжается",
@@ -1642,7 +1657,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 0
    },
    {
-    "label": "Сообщить без внутреннего разбора",
+    "label": "Только уведомить",
     "art": 15,
     "next": "fines",
     "headline": "Уведомление ушло с опозданием",
@@ -1690,7 +1705,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Умножить штраф на число строк",
+    "label": "Считать по строкам",
     "art": 7,
     "next": "!incident",
     "headline": "Расчёт недостоверен",
@@ -1712,7 +1727,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "ai",
   "answers": [
    {
-    "label": "Закрыть причину и повторить тест",
+    "label": "После повторного теста",
     "art": 12,
     "next": "!recovery",
     "headline": "Стенд готов к повторной проверке",
@@ -1831,7 +1846,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "mesh",
   "answers": [
    {
-    "label": "Убрать зависимость от журнала",
+    "label": "Ввести коды комнат",
     "art": 2,
     "next": "install",
     "headline": "Задача решается без интеграции",
@@ -1849,7 +1864,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Переиспользовать чужой доступ",
+    "label": "Войти под чужим именем",
     "art": 9,
     "next": "!approval",
     "headline": "Доверие к поставщику потеряно",
@@ -1911,7 +1926,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "update",
   "answers": [
    {
-    "label": "Сравнить права и запросить допуск",
+    "label": "Запросить новый допуск",
     "art": 4,
     "next": "catalog",
     "headline": "Школа удержала 1.0",
@@ -1950,7 +1965,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "update",
   "answers": [
    {
-    "label": "Выпустить отдельную заплатку",
+    "label": "Исправить отдельно",
     "art": 7,
     "next": "catalog",
     "headline": "Исправление в 1.0.1",
@@ -2028,7 +2043,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "catalog",
   "answers": [
    {
-    "label": "Снять продвижение и открыть правила",
+    "label": "Открыть правила выдачи",
     "art": 4,
     "next": "money",
     "headline": "Рейтинг можно проверить",
@@ -2107,7 +2122,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "team",
   "answers": [
    {
-    "label": "Проверить спрос на планировщик",
+    "label": "Проверить планировщик",
     "art": 10,
     "next": "brief",
     "headline": "Есть заказчик пилота",
@@ -2165,7 +2180,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Пообещать победителю контракт",
+    "label": "Обещать контракт",
     "art": 15,
     "next": "proc",
     "headline": "Закупщик остановил конкурс",
@@ -2187,7 +2202,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "money",
   "answers": [
    {
-    "label": "Согласовать демо без обещаний",
+    "label": "Демо без гарантий",
     "art": 1,
     "next": "studio",
     "headline": "Можно вернуться к пилоту",
@@ -2196,7 +2211,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 0
    },
    {
-    "label": "Ограничиться частным партнёром",
+    "label": "Найти частного партнёра",
     "art": 9,
     "next": "custom",
     "headline": "Появился отдельный заказчик",
@@ -2285,7 +2300,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Отправить сборку без проверки",
+    "label": "Передать как есть",
     "art": 16,
     "next": "!approval",
     "headline": "Клиент потребовал снять копию",
@@ -2365,7 +2380,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Назначить первого откликнувшегося",
+    "label": "Взять первого в списке",
     "art": 6,
     "next": "hire",
     "headline": "Кандидата не пустили на урок",
@@ -2427,7 +2442,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "clock",
   "answers": [
    {
-    "label": "Пересмотреть нагрузку с начала",
+    "label": "Пересчитать с начала",
     "art": 15,
     "next": "tutor",
     "headline": "Кадры учли срок",
@@ -2467,7 +2482,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "team",
   "answers": [
    {
-    "label": "Отделить школьную взаимопомощь",
+    "label": "Оставить взаимопомощь",
     "art": 5,
     "next": "!team",
     "headline": "Школьный сервис сохраняет доверие",
@@ -2476,7 +2491,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 0
    },
    {
-    "label": "Открыть отдельный сервис для взрослых",
+    "label": "Отдельно для родителей",
     "art": 9,
     "next": "parents",
     "headline": "Появился второй бизнес",
@@ -2509,7 +2524,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "money",
   "answers": [
    {
-    "label": "Указать реального исполнителя",
+    "label": "Назвать исполнителя",
     "art": 15,
     "next": "!family",
     "headline": "Роли вынесены в договор",
@@ -2518,7 +2533,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 0
    },
    {
-    "label": "Оставить информационный каталог",
+    "label": "Только каталог",
     "art": 5,
     "next": "!family",
     "headline": "Нет встроенного заказа",
@@ -2527,7 +2542,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Спрятать исполнителя за брендом",
+    "label": "Скрыть исполнителя",
     "art": 6,
     "next": "!trust",
     "headline": "Семья не знает, кому предъявить жалобу",
@@ -2588,7 +2603,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "license",
   "answers": [
    {
-    "label": "Проверить выгрузку и восстановление",
+    "label": "Показать перенос",
     "art": 16,
     "next": "purchase",
     "headline": "Получилось переехать",
@@ -2716,7 +2731,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 0
    },
    {
-    "label": "Провести согласованный пилот",
+    "label": "Согласовать пилот",
     "art": 10,
     "next": "margin",
     "headline": "Есть время проверить смету",
@@ -2764,7 +2779,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Обещать безлимитную поддержку",
+    "label": "Поддержка без лимита",
     "art": 6,
     "next": "!burn",
     "headline": "Каждое внедрение увеличивает убыток",
@@ -2786,7 +2801,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
   "widget": "catalog",
   "answers": [
    {
-    "label": "После двух независимых запусков",
+    "label": "После двух запусков",
     "art": 4,
     "next": "!shop",
     "headline": "У магазина появился цикл выпуска",
@@ -2795,7 +2810,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 0
    },
    {
-    "label": "Поддерживать только «Кабинеты»",
+    "label": "Оставить «Кабинеты»",
     "art": 1,
     "next": "!product",
     "headline": "Вы выбрали один продукт",
@@ -2804,7 +2819,7 @@ th{background:#e2eee2}td:nth-child(n+3){min-width:6em}.critical td{background:#f
     "g": 1
    },
    {
-    "label": "Открыть публикацию без проверки",
+    "label": "Сразу и без проверки",
     "art": 16,
     "next": "!approval",
     "headline": "В каталог попала неподтверждённая версия",
@@ -3938,6 +3953,16 @@ function eventFor(id,key,history){
 }
 function recallFor(id,h){
  const ch=Object.fromEntries(h.map(t=>[t.id,t.key]));
+ if(id==='claim'&&ch.rights===1)return 'Вы оставили только текст. Чтобы вернуть схему, нужен разрешённый источник.';
+ if(id==='claim'&&ch.rights===2)return 'У издателя претензия к рисунку. Новая версия должна заменить спорный блок и в копиях.';
+ if(id==='foundation'&&ch.open===2)return 'Школа остановила перенос из-за платного экспорта.';
+ if(id==='manual'&&ch.sdk===2)return 'Ссылка ведёт на изменяемый код. Одобренная ранее версия больше недоступна.';
+ if(id==='manual'&&ch.sdk===1)return 'В архиве только инструкция. Разработчику нужен воспроизводимый пример.';
+ if(id==='update'&&ch.install===1)return 'Версия 1.0 стоит на одном компьютере. Сначала проверим обновление здесь.';
+ if(id==='tutor'&&ch.pool!==undefined)return 'Внутренний резерв работает. Платные услуги семьям требуют отдельного решения.';
+ if(id==='purchase'&&ch.exit===1)return 'В смете нужен резерв на ручную выгрузку материалов.';
+ if(id==='fines'&&ch.rescue===1)return 'Уведомили в последний час. Следите за вторым сроком.';
+ if(id==='fix'&&ch.fines===1)return 'Пока есть только резерв на возможный штраф. Квалификацию ещё проверяют.';
  if(id==='edit'&&ch.broken===0)return 'Вы вернули проверенный выпуск. Обе правки остались в черновике.';
  if(id==='edit'&&ch.rebuild===1)return 'Историю ведут вручную. Редактору нужны точные границы изменений.';
  if(id==='rights'&&ch.error===1)return 'Офлайн-копии ещё не сверены. Не теряйте сведения об их владельцах.';
@@ -3997,7 +4022,7 @@ const signs={
  car:'M5 18v2m14-2v2M4 14V6q0-3 4-3h8q4 0 4 3v10q0 2-2 2H6q-2 0-2-2zm1-3h14m-12 3h1m8 0h1'
 };
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${signs[k]}"/></svg>`;
-const art=(n,type='set')=>{let size=type==='set'?4:3;return `<span aria-hidden="true" class="pic ${type}" style="--cx:${((n-1)%size)*100/(size-1)}%;--cy:${Math.floor((n-1)/size)*100/(size-1)}%"></span>`};
+const art=(n,type='set')=>{let size=type==='set'?4:3;return `<span aria-hidden="true" class="pic ${type} i${n}" style="--cx:${((n-1)%size)*100/(size-1)}%;--cy:${Math.floor((n-1)/size)*100/(size-1)}%"></span>`};
 const van=()=>`<div class="van" aria-hidden="true">${art(1,'token')}<span>152-ФЗ</span></div>`;
 const padded=n=>String(n).padStart(2,0),sev=['safe','warn','stop','flag'];
 const topics={
@@ -4016,7 +4041,7 @@ function question(q,i,h){
      <kbd>${k+1}</kbd>${art(a.art)}
      <span class="optLabel">${a.label}</span><span class="circle">${ico('down')}</span></button>`}).join('')}
    </div>
-   <div class="hint">${memo?ico('pin')+memo:!i?'Выберите направление на карте':'Выберите один из трёх путей'}</div>
+   <div class="hint">${memo?ico('pin')+memo:!i?'Выберите направление, затем листайте вниз':'Выберите один из трёх путей'}</div>
   </div>`;
 }
 function miniTitle(t,sub){return `<div class="microtop"><b>${t}</b><span>${sub}</span></div>`}
@@ -4032,7 +4057,7 @@ const rows=(list)=>`<div class="lines">${list.map(([l,r])=>`<div><span>${l}</spa
 const tag=(i,label)=>`<span class="signal ${i}">${label}</span>`;
 function sampleGraph(){
  return `<svg class="graph" viewBox="0 0 280 90" aria-label="Общий выпуск 1.0, параллельная ветка и слияние в 1.1">
- <g stroke-width="4" fill="none" stroke-linecap="round"><path stroke="#008376" d="M17 23H260"/><path stroke="#4373c8" d="M65 23C95 23 85 69 118 69H160C194 69 190 23 222 23" stroke-dasharray="6 6"/></g>
+ <g stroke-width="4" fill="none" stroke-linecap="round"><path stroke="#008376" d="M17 23H65 M65 23H260"/><path stroke="#4373c8" d="M65 23C95 23 85 69 118 69H160C194 69 190 23 222 23" stroke-dasharray="6 6"/></g>
  <g fill="#008376" stroke="white" stroke-width="3"><circle cx="18" cy="23" r="9"/><circle cx="65" cy="23" r="9"/><circle cx="222" cy="23" r="9"/><circle cx="260" cy="23" r="9"/><circle cx="141" cy="69" r="10" fill="#4373c8"/></g>
  <g font-size="12" font-weight="750" fill="#16383c"><text x="12" y="50">1.0</text><text x="247" y="50">1.1</text><text x="114" y="49">20 мин</text></g></svg>`
 }
@@ -4047,8 +4072,8 @@ function lab(t){
  const q=game[t.id],w=q.widget;
  let x='';
  if(w==='intro')x=introFor(t);
- if(w==='fork')x=miniTitle('Маятник','Схема версий')+sampleGraph()+rows([['Основной урок','Ирина · 45 мин'],['Вариант для опыта','Максим · 20 мин']]);
- if(w==='diff')x=miniTitle('Практикум','Сравнение правок')+`<div class="diff"><s>− Введите длину в метрах</s><strong>+ Измерьте длину в см</strong><strong>+ Разделите значение на 100</strong></div><button class="demoAction" data-demo="diff">Посмотреть результат ${ico('more')}</button>`;
+ if(w==='fork')x=miniTitle('Маятник','Демо · ветки')+'<div class="forkTest">'+sampleGraph()+'<small>Оригинал · 45 минут · выпуск 1.0</small><button class="demoAction" data-demo="fork">Создать ветку Максима '+ico('branch')+'</button></div>';
+ if(w==='diff')x=miniTitle('Практикум','Сравнение правок')+`<div class="diff"><s>− Введите длину в метрах</s><strong>+ Измерьте длину в см</strong><strong>+ Разделите значение на 100</strong></div><button class="demoAction" data-demo="diff">Посмотреть правку ${ico('more')}</button>`;
  if(w==='physics')x=miniTitle('Маятник','Малые углы')+`<div class="physics"><svg viewBox="0 0 110 112"><path d="M8 9H102" stroke="#334855" stroke-width="6" stroke-linecap="round"/><g class="pend"><path stroke="#567280" stroke-width="2" d="M55 10V86"/><circle fill="#eb9427" cx="55" cy="86" r="13"/><circle fill="#ffd363" cx="51" cy="81" r="5"/></g><circle fill="#6ba2b0" cx="55" cy="10" r="4"/></svg><div><output class="dist"></output><output class="time"></output><small>Период колебания</small></div></div><input aria-label="Длина нити в сантиметрах" type="range" min="25" max="200" value="100" step="5" data-length><div class="rangelegend"><span>25 см</span><span>200 см</span></div>`;
  if(w==='team')x=miniTitle('Роли','Кто решает')+rows(['staff','hire','pool','tutor','parents'].includes(q.id)?[['Участие','По желанию'],['Допуск в класс','Работодатель'],['Время и оплата','Кадровая служба']]:[['Автор','Предлагает'],['Коллега','Проверяет'],['Редактор','Принимает']]);
  if(w==='rights')x=miniTitle('Паспорт','Пример проверки')+rows(q.id==='custom'?[['Базовый модуль','Лицензия'],['Доработка','Договор'],['Повторная поставка','Отдельное право']]:[['Текст','Автор и условия'],['Схема','Правообладатель'],['Изображение','Права или замена']]);
@@ -4087,9 +4112,15 @@ function demo(btn){
    $('.over',box).textContent=on?'1':'1 + 4';$('.free',box).textContent=on?'4':'—';
    $('.timetable',box).classList.toggle('solved',on);btn.textContent=on?'Нет накладок · вернуть':'Перенести группу 4 →'
  }
+ if(kind==='fork'){
+   const states=[['Оригинал · 45 минут · выпуск 1.0','Создать ветку Максима'],['Новая ветка · Максим · 20 минут','Предложить правку Ирине'],['Ирина получила только новый опыт','Принять в демо'],['Готов выпуск 1.1. Копия 1.0 сохранена','Повторить']];
+   const k=nxt%states.length;$('.forkTest',box).dataset.stage=k;
+   $('.forkTest small',box).textContent=states[k][0];btn.textContent=states[k][1]+' →';
+ }
  if(kind==='diff'){
-   $('.diff',box).innerHTML=on?'<b>Измерьте длину в см. Разделите значение на 100.</b><strong>100 см → 1 м</strong>':'<s>− Введите длину в метрах</s><strong>+ Измерьте длину в см</strong><strong>+ Разделите значение на 100</strong>';
-   btn.textContent=on?'Сравнить ещё раз':'Посмотреть результат →'
+   const states=[['<s>− Введите длину в метрах</s><strong>+ Измерьте длину в см</strong><strong>+ Разделите значение на 100</strong>','Посмотреть правку'],['<b>Измерьте длину в см. Разделите значение на 100.</b><strong>Проверено · 100 см → 1 м</strong>','Принять в демо'],['<strong>Выпуск 1.1 · Правка принята</strong><b>Исходный урок 1.0 в истории версий</b>','Вернуть выпуск 1.0']];
+   const [html,label]=states[nxt%states.length];
+   $('.diff',box).innerHTML=html;btn.textContent=label+' →'
  }
  if(['install','update'].includes(kind)){
    const state=kind==='install'?[['Только выбранная таблица','Запросить установку'],['Заявка у администратора','Одобрить в демо'],['Версия 1.0 на тестовом ПК','Удалить в демо']]:[['Сейчас стоит 1.0 · без сети','Сравнить права'],['1.1 запрашивает сетевую диагностику','Оставить 1.0'],['Разрешения не изменились','Проверить заново']];
@@ -4098,7 +4129,7 @@ function demo(btn){
  btn.dataset.phase=nxt;
 }
 function result(t,i,h){
- const q=game[t.id],stop=t.next.startsWith('!'),expected=game[t.next];
+ const help=t.id==='start'?['lessons','start','tasks'][t.key]:t.id,q=game[help],stop=t.next.startsWith('!'),expected=game[t.next];
  return `<section class="after g${t.g}" data-slot="${i}">
   <div class="explain">
    <div class="answer">
@@ -4106,7 +4137,7 @@ function result(t,i,h){
     <div class="picked">${t.label}</div>
     <h2 tabindex="-1">${t.headline}</h2>
     <p>${t.story}</p>
-    <button class="read" data-help="${t.id}">${ico('book')} ${legal[q.refs[0]].subtitle} ${ico('link')}</button>
+    <button class="read" data-help="${help}">${ico('book')} ${legal[q.refs[0]].subtitle} ${ico('link')}</button>
    </div>
    ${lab(t)}
    <div class="actions">
@@ -4157,10 +4188,11 @@ function roadSVG(cell){
  const w=area.clientWidth,H=area.offsetHeight,h=ask.offsetHeight,wide=clamp(w*.029,28,58),r=phone?clamp(w*.049,16,24):wide;
  const lanes=$('.lanes',ask),top=lanes.offsetTop;
  const chosen=cell.item,selected=chosen?cards.findIndex(b=>+b.dataset.choice===chosen.key):-1;
- const fork=phone?(cell.q.id==='start'?.308:.351)*h:Math.min(.473*h,Math.max(cell.q.id==='start'?.411*h:.44*h,lead.offsetTop+lead.offsetHeight+55));
- const X=phone?w*.43:w*.50,Y=fork,side=phone?.04*w:.082*w;
- const main=phone?`M${side} -4 C${side} ${Y*.72} ${-.03*w} ${Y} ${X} ${Y}`:
-  `M${side} -4 C${side} ${Y*.35} ${w*.035} ${Y*.79} ${w*.233} ${Y*.77} S${w*.37} ${Y} ${X} ${Y}`;
+ const originY=cell.q.id==='start' ? (phone ? .304 : .411) : (phone ? .351 : .44);
+ const fork=phone ? Math.min(top-43, Math.max(h*originY,lead.offsetTop+lead.offsetHeight+44)):Math.min(.473*h,Math.max(originY*h,lead.offsetTop+lead.offsetHeight+55));
+ const X=w*.50,Y=fork,side=phone?.04*w:.082*w;
+ const main=phone?`M${side} -40 V0 V${Y-26} Q${side} ${Y} ${side+29} ${Y} H${X}`:
+  `M${side} -52 V0 C${side} ${Y*.35} ${w*.035} ${Y*.79} ${w*.233} ${Y*.77} S${w*.37} ${Y} ${X} ${Y}`;
  const curves=cards.map((c,k)=>{
    const x=lanes.offsetLeft+(phone?0:-lanes.offsetWidth/2)+c.offsetLeft+c.offsetWidth*.5,y=top+c.offsetTop+c.offsetHeight*.5;
    if(phone){
@@ -4170,7 +4202,7 @@ function roadSVG(cell){
    if(k===1)return `M${X} ${Y}V${y}`
    return `M${X} ${Y}C${X+(x-X)*.21} ${Y+(top-Y)*.90} ${x} ${Y+(top-Y)*.05} ${x} ${top+(y-top)*.34}V${y}`;
  });
- let d='',span='',rest='',l1=0,l2=0,l3=0;
+ let d='',span='',rest='';
  if(chosen){
    const b=cards[selected],cy=top+b.offsetTop+b.offsetHeight*.5,cx=lanes.offsetLeft+(phone?0:-lanes.offsetWidth/2)+b.offsetLeft+b.offsetWidth*.5;
    const box=$('.explain',area),dest=h+box.offsetTop+box.offsetHeight*.5;
@@ -4179,7 +4211,7 @@ function roadSVG(cell){
    span=phone?
     `M${cx} ${cy}H${w*.858} Q${w*.977} ${cy} ${w*.977} ${cy+38} V${h-36} Q${w*.977} ${h+10} ${w*.87} ${h+10} H${w*.16} Q${xp} ${h+10} ${xp} ${h+60} V${dest}`:
     `M${cx} ${cy}V${h*.857} C${cx} ${h*1.084} ${xp} ${h*.88} ${xp} ${dest}`;
-   rest=`M${xp} ${dest} C${xp} ${H-(H-dest)*.45} ${phone?side:w*.04} ${H-(H-dest)*.29} ${side} ${H+4}`;
+   rest=`M${xp} ${dest} C${xp} ${H-(H-dest)*.45} ${side} ${H-(H-dest)*.29} ${side} ${H}v52`;
  }
  const col=chosen?gradeColor[chosen.g]:'#127463',all=[main,...curves,span,rest].filter(Boolean).join(' ');
  // The outline and markings are continuous at crossings, even when the map resizes.
@@ -4193,6 +4225,10 @@ function roadSVG(cell){
  paint+=layer(all,'#fcfff2',Math.max(2,r*.082),`stroke-dasharray="${dash}" opacity=".92"`);
  paint+=curves.map((c,j)=>layer(c,'transparent',r+12,`class="touchlane" data-track="${j}"`)).join('');
  if(chosen)paint+=layer(span,'none',1,'class="traverse"');
+ if(chosen?.next.startsWith('!')){
+    const endY=H-24,cap=chosen.g===2?'#b83b25':'#116555';
+    paint+=`<circle fill="${cap}" stroke="#fff9df" stroke-width="4" cx="${side}" cy="${endY}" r="${r*.57}"/>`+layer(`M${side-r*.24} ${endY}h${r*.48}`,'#fff9df',r*.12);
+ }
  map.setAttribute('width',w);map.setAttribute('height',H);map.setAttribute('viewBox','0 0 '+w+' '+H);map.innerHTML=paint;
  cell.origin=[X,Y];cell.lanes=$$('.lane',map);
  if(chosen){cell.exit=cell.lanes[selected];cell.span=$('.traverse',map);cell.lengths=[cell.exit.getTotalLength(),cell.span.getTotalLength()]}
@@ -4265,7 +4301,7 @@ function move(el,focus=null,drive=null,instant=false){
  const begin=performance.now();
  function step(time){
    let t=clamp((time-begin)/speed,0,1),p=t*t*(3-2*t);
-   if(drive){let progress=Math.min(1,t*1.10);park(drive,progress*(2-progress));}
+   if(drive){let progress=Math.min(1,t*1.095);park(drive,progress*progress*(3-2*progress));}
    if(t>=1){end();return}
    scrollTo(0,start+change*p);flight=requestAnimationFrame(step);
  }
